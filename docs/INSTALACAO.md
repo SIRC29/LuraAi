@@ -140,3 +140,50 @@ Roteiro de testes manuais e coleção do Postman: [GUIA_TESTES.md](GUIA_TESTES.m
 | Assistente devolve `não está configurada` | `AI_API_KEY`/`AI_MODEL` vazios | Preencha no `.env` e reinicie |
 | Assistente devolve `chave recusada` | Chave inválida/expirada ou `AI_BASE_URL` errado para o provedor | Gere nova chave; confira a tabela de provedores |
 | `npm install` falha no bcrypt | Node muito antigo | Atualize para Node 18+ (o bcrypt 6 traz binários prontos) |
+
+## 7. Publicar na Vercel
+
+O projeto já vem preparado: `vercel.json` (frontend estático + rota `/api/*`
+para a função), `api/index.js` (exporta o mesmo app Express) e `package.json`
+na raiz (workspace que instala as dependências do backend).
+
+1. **Suba o repositório para o GitHub** (`git push`).
+2. **Supabase → Connect → aba "Transaction pooler"** (porta **6543**). Copie a
+   URI e troque a senha. Em serverless cada requisição pode abrir uma conexão
+   nova; o pooler de transação é feito para isso. (Localmente continue com o
+   Session pooler, porta 5432.)
+3. **vercel.com → Add New… → Project → importe o repositório.** Framework
+   Preset: *Other*. Root Directory: a raiz (não mude). Não precisa de build.
+4. **Environment Variables** (antes do primeiro deploy):
+
+   | Variável | Valor |
+   |---|---|
+   | `DATABASE_URL` | URI do Transaction pooler (porta 6543) |
+   | `JWT_SECRET` | segredo aleatório de 64 caracteres (diferente do local) |
+   | `AI_API_KEY`, `AI_MODEL`, `AI_BASE_URL` | se quiser o assistente |
+   | `AI_TIMEOUT_MS` | opcional; `vercel.json` limita a função a 60 s |
+   | `DB_POOL_MAX` | opcional (padrão 2 na Vercel) |
+
+   Não defina `PORT`, `SERVIR_FRONTEND` nem `FRONTEND_ORIGIN`: na Vercel a
+   página e a API ficam no mesmo domínio e o CORS libera a própria origem.
+5. **Deploy.** Ao terminar, abra `https://<projeto>.vercel.app/` (redireciona
+   para `login.html`). A API responde em `https://<projeto>.vercel.app/api/health`.
+
+### Como funciona na Vercel
+
+| Local (`npm run dev`) | Vercel |
+|---|---|
+| `server.js` abre a porta 3000 e serve `frontend/` | Vercel serve `frontend/`; `/api/*` vira a função `api/index.js` |
+| `.env` | variáveis do painel (`VERCEL=1` é definida pela plataforma) |
+| pool de 10 conexões, Session pooler | pool de 2 por instância, Transaction pooler |
+| rate limit global | rate limit por instância da função (aceitável para o projeto) |
+| `trust proxy` desligado | ligado automaticamente (IP real vem de `X-Forwarded-For`) |
+
+### Problemas comuns na Vercel
+
+| Sintoma | Solução |
+|---|---|
+| `Banco de dados indisponível` nos logs com `ETIMEDOUT` | Use a URI do **Transaction pooler** (6543), não a Direct connection |
+| Função estoura o tempo em perguntas à IA | Reduza `AI_TIMEOUT_MS` ou aumente `maxDuration` no `vercel.json` (limite do plano) |
+| Erro de build no `bcrypt` | Troque por `bcryptjs` (mesma API: `npm i bcryptjs` e `require('bcryptjs')` em `authService.js`) |
+| `Origem não autorizada pelo CORS` | A página foi aberta por outro domínio (ex.: domínio customizado + preview); inclua-o em `FRONTEND_ORIGIN` |

@@ -1,0 +1,17 @@
+{
+  "name": "lucrai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "LucrAI — raiz do monorepo (frontend estático + backend Express). Usado pela Vercel para instalar as dependências do backend.",
+  "workspaces": [
+    "backend"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "dev": "npm run dev --workspace backend",
+    "start": "npm start --workspace backend",
+    "test": "npm test --workspace backend"
+  }
+}

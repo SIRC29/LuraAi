@@ -36,12 +36,16 @@ responde perguntas usando **somente os dados reais cadastrados**.
 5. **Testes**: `npm test` (sem banco) e `npm run test:integracao` (com o banco do `.env`).
 
 Guia detalhado, com as telas do Supabase e os erros mais comuns:
-[docs/INSTALACAO.md](docs/INSTALACAO.md).
+[docs/INSTALACAO.md](docs/INSTALACAO.md). Deploy na Vercel: seção 7 do mesmo guia
+(`vercel.json`, `api/index.js` e `package.json` da raiz já estão prontos).
 
 ## Estrutura do projeto
 
 ```
 LucrAI/
+├── api/index.js       entrada serverless (Vercel) — exporta o app Express
+├── vercel.json        frontend estático + /api/* para a função
+├── package.json       workspace raiz (instala o backend)
 ├── frontend/          HTML, CSS e JS puro (6 telas)
 │   ├── css/           style.css, login.css, dashboard.css, componentes.css
 │   └── js/            config, api, ui, auth, graficos, dashboard, movimentacoes, categorias, assistente

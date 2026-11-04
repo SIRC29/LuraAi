@@ -90,6 +90,13 @@ número JavaScript.
 | Chaves de banco e IA só no `.env` do servidor | config/env |
 | Corpo JSON limitado a 50 kB | app.js |
 
+## Serverless (Vercel)
+
+`api/index.js` na raiz exporta o mesmo `app`; a Vercel chama a função para
+`/api/*` e serve `frontend/` como estático. Com `VERCEL=1` o app liga
+`trust proxy`, não serve estáticos e usa pool de 2 conexões
+(`DB_POOL_MAX`). Passo a passo em INSTALACAO.md, seção 7.
+
 ## Scripts npm
 
 | Comando | Faz |

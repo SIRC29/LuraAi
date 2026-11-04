@@ -131,10 +131,19 @@ describe('Respostas padronizadas', () => {
 });
 
 describe('CORS', () => {
-  test('origem do próprio backend e origens de FRONTEND_ORIGIN são aceitas', async () => {
-    const propria = await request(app).get('/api/health').set('Origin', 'http://localhost:3000');
+  test('a própria origem da página (qualquer domínio) e as de FRONTEND_ORIGIN são aceitas', async () => {
+    const propria = await request(app).get('/api/health').set('Host', 'localhost:3000').set('Origin', 'http://localhost:3000');
     expect(propria.status).toBe(200);
     expect(propria.headers['access-control-allow-origin']).toBe('http://localhost:3000');
+
+    // Na Vercel: Host é o domínio público, o proxy informa https em X-Forwarded-Proto
+    // e o app confia no proxy (app.set('trust proxy'), ligado quando VERCEL=1).
+    app.set('trust proxy', 1);
+    const vercel = await request(app).get('/api/health').set('Host', 'lucrai.vercel.app').set('X-Forwarded-Proto', 'https').set('Origin', 'https://lucrai.vercel.app');
+    app.set('trust proxy', false);
+    expect(vercel.status).toBe(200);
+    expect(vercel.headers['access-control-allow-origin']).toBe('https://lucrai.vercel.app');
+
     const liveServer = await request(app).get('/api/health').set('Origin', 'http://localhost:5500');
     expect(liveServer.status).toBe(200);
   });

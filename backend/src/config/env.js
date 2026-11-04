@@ -11,9 +11,15 @@ const env = {
   NODE_ENV: process.env.NODE_ENV || 'development',
   PORT: Number(process.env.PORT) || 3000,
 
+  // Rodando como função serverless na Vercel? (a Vercel define VERCEL=1)
+  SERVERLESS: Boolean(process.env.VERCEL),
+
   // Banco de dados (Supabase ou PostgreSQL local)
   DATABASE_URL: process.env.DATABASE_URL || '',
   DB_SSL: process.env.DB_SSL, // 'true' | 'false' | vazio (detecta pelo endereço)
+  // Conexões simultâneas por processo. Em serverless cada instância é pequena
+  // e efêmera, por isso o padrão lá é bem menor.
+  DB_POOL_MAX: Number(process.env.DB_POOL_MAX) || (process.env.VERCEL ? 2 : 10),
 
   // Autenticação
   JWT_SECRET: process.env.JWT_SECRET || '',

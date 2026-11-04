@@ -14,6 +14,10 @@ const { ErroApp } = require('./utils/erros');
 
 const app = express();
 
+// Atrás do proxy da Vercel o IP real vem no cabeçalho X-Forwarded-For;
+// sem isso o rate limit contaria todo mundo como o mesmo IP (o do proxy).
+if (env.SERVERLESS) app.set('trust proxy', 1);
+
 // Cabeçalhos de segurança. A CSP permite scripts próprios + Chart.js do cdnjs.
 app.use(
   helmet({
@@ -33,16 +37,18 @@ app.use(
   })
 );
 
-// CORS: só as origens listadas em FRONTEND_ORIGIN (mais a própria origem do
-// backend, quando ele serve o frontend) podem chamar a API a partir do
-// navegador. Requisições sem origem (Postman, Thunder Client, testes) passam.
-const origensPermitidas = new Set([...env.FRONTEND_ORIGIN, `http://localhost:${env.PORT}`, `http://127.0.0.1:${env.PORT}`]);
+// CORS: podem chamar a API a partir do navegador
+//   - a própria origem que serviu a página (localhost:3000, o domínio da Vercel...);
+//   - as origens listadas em FRONTEND_ORIGIN (Live Server, outro servidor estático).
+// Requisições sem origem (Postman, Thunder Client, testes) passam.
+const origensPermitidas = new Set(env.FRONTEND_ORIGIN);
 app.use(
-  cors({
-    origin(origem, callback) {
-      if (!origem || origensPermitidas.has(origem)) return callback(null, true);
-      return callback(new ErroApp(`Origem não autorizada pelo CORS: ${origem}. Inclua-a em FRONTEND_ORIGIN no backend/.env.`, 403));
-    },
+  cors((req, callback) => {
+    const origem = req.headers.origin;
+    const origemPropria = `${req.protocol}://${req.get('host')}`;
+    const permitida = !origem || origem === origemPropria || origensPermitidas.has(origem);
+    if (permitida) return callback(null, { origin: true });
+    return callback(new ErroApp(`Origem não autorizada pelo CORS: ${origem}. Inclua-a em FRONTEND_ORIGIN no backend/.env.`, 403));
   })
 );
 
@@ -53,7 +59,8 @@ app.use('/api', rotas);
 
 // Opcional: o backend serve a pasta frontend/ (http://localhost:3000/login.html).
 // Assim o projeto roda com um único comando, sem servidor estático separado.
-if (env.SERVIR_FRONTEND) {
+// Na Vercel não é necessário: ela mesma serve a pasta frontend/ (vercel.json).
+if (env.SERVIR_FRONTEND && !env.SERVERLESS) {
   app.use(express.static(path.join(__dirname, '..', '..', 'frontend')));
 }
 
