@@ -1,0 +1,9 @@
+-- As categorias são criadas automaticamente pelo usuário pela tela Categorias.
+-- Para inserir exemplos, substitua o UUID abaixo por um id real de usuarios.
+-- Não execute este arquivo sem ajustar o usuário.
+-- INSERT INTO categorias(usuario_id,nome,tipo) VALUES
+-- ('UUID_DO_USUARIO','Vendas','receita'),
+-- ('UUID_DO_USUARIO','Serviços','receita'),
+-- ('UUID_DO_USUARIO','Aluguel','despesa'),
+-- ('UUID_DO_USUARIO','Energia','despesa'),
+-- ('UUID_DO_USUARIO','Fornecedores','despesa');

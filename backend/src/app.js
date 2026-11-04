@@ -1,0 +1,17 @@
+require('dotenv').config();
+const express=require('express'); const cors=require('cors'); const helmet=require('helmet');
+const rateLimit=require('express-rate-limit'); const auth=require('./middlewares/auth');
+const app=express();
+app.use(helmet());
+app.use(cors({origin:process.env.FRONTEND_ORIGIN||'http://localhost:5500'}));
+app.use(express.json({limit:'20kb'}));
+app.use('/api/auth',rateLimit({windowMs:15*60*1000,max:30}),require('./routes/authRoutes'));
+app.use('/api',auth);
+app.use('/api/categorias',require('./routes/categoriaRoutes'));
+app.use('/api/movimentacoes',require('./routes/movimentacaoRoutes'));
+app.get('/api/dashboard',require('./controllers/dashboardController').obter);
+app.post('/api/assistente/perguntar',rateLimit({windowMs:60*1000,max:10}),require('./controllers/assistenteController').perguntar);
+app.get('/api/health',(req,res)=>res.json({success:true,data:{status:'ok'}}));
+app.use((req,res)=>res.status(404).json({success:false,error:{message:'Rota não encontrada.'}}));
+app.use(require('./middlewares/errorHandler'));
+module.exports=app;
