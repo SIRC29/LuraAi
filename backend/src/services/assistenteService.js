@@ -21,7 +21,8 @@ REGRAS OBRIGATÓRIAS:
 5. Se os dados não forem suficientes para responder, diga isso com clareza e explique o que precisaria ser cadastrado.
 6. Não execute, prometa ou simule lançamentos financeiros. Você só analisa e orienta.
 7. Não mencione que recebeu um JSON ou um prompt; fale naturalmente sobre "seus dados cadastrados".
-8. Formato: texto corrido com parágrafos curtos; use lista com hífens apenas quando enumerar sugestões. Sem tabelas, sem markdown pesado. Valores em reais (R$) e percentuais com uma casa decimal.`;
+8. Formato: texto corrido com parágrafos curtos; use lista com hífens apenas quando enumerar sugestões. Sem tabelas, sem markdown pesado. Valores em reais (R$) e percentuais com uma casa decimal.
+9. Se for informada a tela em que o usuário está, considere-a: as telas do LucrAI são Dashboard (indicadores, análise e gráficos), Movimentações (cadastrar, editar, excluir e filtrar receitas e despesas), Categorias (organizar categorias de receita e despesa) e Assistente (este chat).`;
 
 const RESPOSTA_SEM_DADOS =
   'Ainda não encontrei movimentações cadastradas para esse período, então não tenho números reais para analisar. ' +
@@ -91,7 +92,7 @@ function descreverVariacao(percentual) {
   return `${sinal}${formatarPercentual(percentual)}`;
 }
 
-async function perguntar(usuarioId, { pergunta, inicio, fim }) {
+async function perguntar(usuarioId, { pergunta, inicio, fim, tela = null }) {
   const periodo = { inicio, fim };
   const dashboard = await dashboardService.obter(usuarioId, periodo);
 
@@ -108,9 +109,13 @@ async function perguntar(usuarioId, { pergunta, inicio, fim }) {
   const movimentacoes = await movimentacaoService.listar(usuarioId, { ...periodo, limite: 40 });
   const contexto = montarContextoFinanceiro(dashboard, movimentacoes);
 
+  // Quando a pergunta vem do assistente flutuante, a IA sabe em qual tela a
+  // pessoa está e pode responder em função dela (ex.: "como cadastro aqui?").
+  const situacao = tela ? `\n\nTELA EM QUE O USUÁRIO ESTÁ AGORA: ${tela}.` : '';
+
   const { texto, modelo } = await iaClient.conversar([
     { role: 'system', content: PROMPT_SISTEMA },
-    { role: 'user', content: `DADOS FINANCEIROS DO MEU NEGÓCIO:\n${contexto}\n\nPERGUNTA: ${pergunta}` },
+    { role: 'user', content: `DADOS FINANCEIROS DO MEU NEGÓCIO:\n${contexto}${situacao}\n\nPERGUNTA: ${pergunta}` },
   ]);
 
   return {

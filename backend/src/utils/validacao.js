@@ -151,11 +151,14 @@ function validarPergunta(corpo = {}) {
   const pergunta = textoLimpo(corpo.pergunta);
   const periodo = validarPeriodo(corpo);
 
+  // Tela em que o usuário está (opcional; vem do assistente flutuante).
+  const tela = textoLimpo(corpo.tela).slice(0, 40) || null;
+
   if (pergunta.length < 2) erros.push('Digite uma pergunta.');
   if (pergunta.length > 1500) erros.push('A pergunta deve ter no máximo 1500 caracteres.');
   erros.push(...periodo.erros);
 
-  return { erros, dados: { pergunta, ...periodo.dados } };
+  return { erros, dados: { pergunta, tela, ...periodo.dados } };
 }
 
 module.exports = {

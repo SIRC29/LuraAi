@@ -26,6 +26,7 @@ link ativo, botão Sair).
 | `js/api.js` | `api.get/post/put/del`: monta URL e query, envia o Bearer, interpreta `{ success, data, error }`, lança `Error` com `message`, `status` e `detalhes`; 401 em rota privada → limpa a sessão e volta ao login |
 | `js/ui.js` | formatação (moeda, percentual, data, mês), `escapeHtml` (toda string da API passa por aqui antes de virar HTML), mensagens, estados vazio/carregando, `intervaloPeriodo`, `botaoCarregando` |
 | `js/auth.js` | login, cadastro, logout, proteção das páginas, cabeçalho, botão mostrar/ocultar senha (`[data-alternar-senha]`) |
+| `js/assistente-flutuante.js` | botão fixo no canto inferior direito das telas internas que abre um mini chat com a IA; mesma conversa da tela Assistente (sessionStorage), envia a tela atual (`tela`) ao backend; fica aberto ao trocar de página; não é carregado em `assistente.html` |
 | `js/graficos.js` | Chart.js: `categorias` (rosca), `historico` (barras), `comparacao` (barras horizontais); destrói e redesenha ao mudar o período |
 | `js/dashboard.js`, `movimentacoes.js`, `categorias.js`, `assistente.js` | lógica de cada tela |
 

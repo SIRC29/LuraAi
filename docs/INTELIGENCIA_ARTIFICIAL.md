@@ -25,7 +25,8 @@ Montado em `backend/src/services/assistenteService.js` → `montarContextoFinanc
 - receitas por categoria;
 - evolução mensal (receitas | despesas | resultado);
 - comparação com o período anterior (valores, variação %) e categorias de despesa em alta;
-- últimas 40 movimentações (data, tipo, categoria, descrição, valor).
+- últimas 40 movimentações (data, tipo, categoria, descrição, valor);
+- a tela em que o usuário está (quando a pergunta vem do assistente flutuante presente em todas as telas internas).
 
 Tudo em texto corrido, não em JSON, para o modelo ler com facilidade e para a
 equipe conseguir explicar na apresentação. O período padrão na tela é

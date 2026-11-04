@@ -131,9 +131,10 @@ sem receitas; `percentual` é `null` sem total; `comparacao` é `null` sem perí
 
 ### POST /assistente/perguntar
 ```json
-{ "pergunta": "Qual é minha maior despesa?", "inicio": "2026-08-07", "fim": "2026-11-04" }
+{ "pergunta": "Qual é minha maior despesa?", "inicio": "2026-08-07", "fim": "2026-11-04", "tela": "Movimentações" }
 ```
 `inicio`/`fim` opcionais (mesma regra do dashboard). Pergunta 2–1500 caracteres.
+`tela` opcional (até 40 caracteres): nome da tela em que o usuário está, enviado pelo assistente flutuante para a IA considerar o contexto.
 
 Resposta `200`:
 ```json

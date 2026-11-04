@@ -95,6 +95,16 @@ describe('POST /api/assistente/perguntar', () => {
     expect(corpo.messages[1].content).toMatch(/Fornecedores: R\$\s?4\.500,00 \(60,0% das despesas/);
     expect(corpo.messages[1].content).toMatch(/PERGUNTA: Qual é minha maior despesa\?/);
     expect(corpo.messages[1].content).toMatch(/de 01\/10\/2026 a 31\/10\/2026/);
+    expect(corpo.messages[1].content).not.toMatch(/TELA EM QUE O USUÁRIO ESTÁ/);
+  });
+
+  test('o assistente flutuante informa a tela e ela vai no contexto', async () => {
+    simularBanco(5);
+    simularIa(async () => ({ ok: true, status: 200, json: async () => ({ choices: [{ message: { content: 'ok' } }] }) }));
+    const resposta = await autenticado(request(app).post('/api/assistente/perguntar')).send({ pergunta: 'Como cadastro uma despesa aqui?', tela: 'Movimentações' });
+    expect(resposta.status).toBe(200);
+    const corpo = JSON.parse(global.fetch.mock.calls[0][1].body);
+    expect(corpo.messages[1].content).toMatch(/TELA EM QUE O USUÁRIO ESTÁ AGORA: Movimentações\./);
   });
 
   test('provedor de IA fora do ar → 502 amigável', async () => {
