@@ -30,6 +30,49 @@
   color: #075985;
 }
 
+/* Campo de senha com botão mostrar/ocultar ("olhinho") */
+.campo-senha {
+  position: relative;
+}
+
+.campo-senha input {
+  padding-right: 44px;
+}
+
+.alternar-senha {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--cor-texto-suave);
+  display: grid;
+  place-items: center;
+}
+
+.alternar-senha:hover {
+  background: #eef2f0;
+  filter: none;
+}
+
+.alternar-senha:focus-visible {
+  outline: 2px solid rgba(21, 128, 61, 0.35);
+}
+
+.alternar-senha svg {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 /* Badges de tipo */
 .badge {
   display: inline-block;

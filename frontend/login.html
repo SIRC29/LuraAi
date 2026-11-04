@@ -26,7 +26,10 @@
         </div>
         <div class="campo">
           <label for="senha">Senha</label>
-          <input id="senha" name="senha" type="password" autocomplete="current-password" placeholder="Sua senha" required>
+          <div class="campo-senha">
+            <input id="senha" name="senha" type="password" autocomplete="current-password" placeholder="Sua senha" required>
+            <button type="button" class="alternar-senha" data-alternar-senha="senha" aria-label="Mostrar senha" aria-pressed="false" title="Mostrar senha"></button>
+          </div>
         </div>
         <div id="mensagem" class="mensagem" role="alert"></div>
         <button type="submit">Entrar</button>

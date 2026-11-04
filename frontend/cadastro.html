@@ -30,12 +30,18 @@
         </div>
         <div class="campo">
           <label for="senha">Senha</label>
-          <input id="senha" name="senha" type="password" minlength="8" autocomplete="new-password" placeholder="Mínimo 8 caracteres" required>
+          <div class="campo-senha">
+            <input id="senha" name="senha" type="password" minlength="8" autocomplete="new-password" placeholder="Mínimo 8 caracteres" required>
+            <button type="button" class="alternar-senha" data-alternar-senha="senha" aria-label="Mostrar senha" aria-pressed="false" title="Mostrar senha"></button>
+          </div>
           <span class="auth-dica">Use pelo menos 8 caracteres. Dica: misture letras, números e símbolos.</span>
         </div>
         <div class="campo">
           <label for="confirmar">Confirmar senha</label>
-          <input id="confirmar" name="confirmar" type="password" autocomplete="new-password" placeholder="Repita a senha" required>
+          <div class="campo-senha">
+            <input id="confirmar" name="confirmar" type="password" autocomplete="new-password" placeholder="Repita a senha" required>
+            <button type="button" class="alternar-senha" data-alternar-senha="confirmar" aria-label="Mostrar senha" aria-pressed="false" title="Mostrar senha"></button>
+          </div>
         </div>
         <div id="mensagem" class="mensagem" role="alert"></div>
         <button type="submit">Cadastrar</button>

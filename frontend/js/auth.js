@@ -108,12 +108,34 @@
     });
   }
 
+  // Botão "olhinho": alterna o campo de senha entre oculto e visível.
+  const ICONE_OLHO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const ICONE_OLHO_FECHADO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7c2 0 3.7.6 5.2 1.5M22 12s-3.5 7-10 7c-2 0-3.7-.6-5.2-1.5"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M3 3l18 18"/></svg>';
+
+  function configurarMostrarSenha() {
+    document.querySelectorAll('[data-alternar-senha]').forEach((botao) => {
+      const campo = document.getElementById(botao.dataset.alternarSenha);
+      if (!campo) return;
+      botao.innerHTML = ICONE_OLHO;
+      botao.addEventListener('click', () => {
+        const mostrar = campo.type === 'password';
+        campo.type = mostrar ? 'text' : 'password';
+        botao.innerHTML = mostrar ? ICONE_OLHO_FECHADO : ICONE_OLHO;
+        botao.setAttribute('aria-pressed', String(mostrar));
+        botao.setAttribute('aria-label', mostrar ? 'Ocultar senha' : 'Mostrar senha');
+        botao.title = mostrar ? 'Ocultar senha' : 'Mostrar senha';
+        campo.focus();
+      });
+    });
+  }
+
   // Executa conforme a página
   if (document.body.dataset.privada === 'true') {
     if (exigirLogin()) montarCabecalho();
   }
   configurarLogin();
   configurarCadastro();
+  configurarMostrarSenha();
 
   window.auth = { exigirLogin, sair };
 })();

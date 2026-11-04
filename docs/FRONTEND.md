@@ -7,8 +7,8 @@ próprio backend serve a pasta `frontend/` em `http://localhost:3000/`.
 
 | Arquivo | Script | O que faz |
 |---|---|---|
-| `login.html` | `auth.js` | e-mail + senha, mensagens de validação, link para cadastro; já logado → dashboard |
-| `cadastro.html` | `auth.js` | nome, e-mail, senha, confirmação; sucesso → login com aviso |
+| `login.html` | `auth.js` | e-mail + senha (com botão mostrar/ocultar), mensagens de validação, link para cadastro; já logado → dashboard |
+| `cadastro.html` | `auth.js` | nome, e-mail, senha e confirmação (ambas com botão mostrar/ocultar); sucesso → login com aviso |
 | `index.html` | `dashboard.js` + `graficos.js` | 4 indicadores, análise financeira (fatos/alertas/sugestões), gráfico de rosca por categoria, barras por mês, tabela de participação, comparação com período anterior (gráfico + lista + categorias em alta), recentes, filtro de período (este mês, 30 dias, 3 meses, ano, todo o histórico, personalizado) |
 | `movimentacoes.html` | `movimentacoes.js` | formulário (tipo → categorias do tipo), lista com filtros (tipo, categoria, período), resumo da lista, editar (mesmo formulário), excluir com confirmação |
 | `categorias.html` | `categorias.js` | formulário, duas tabelas (receita/despesa) com quantidade de movimentações, editar, excluir (desabilitado quando em uso) |
@@ -25,7 +25,7 @@ link ativo, botão Sair).
 | `js/config.js` | `API_URL` (detecta se a página é servida pelo backend ou por Live Server/http-server) e nomes das chaves do localStorage. Sem segredos. |
 | `js/api.js` | `api.get/post/put/del`: monta URL e query, envia o Bearer, interpreta `{ success, data, error }`, lança `Error` com `message`, `status` e `detalhes`; 401 em rota privada → limpa a sessão e volta ao login |
 | `js/ui.js` | formatação (moeda, percentual, data, mês), `escapeHtml` (toda string da API passa por aqui antes de virar HTML), mensagens, estados vazio/carregando, `intervaloPeriodo`, `botaoCarregando` |
-| `js/auth.js` | login, cadastro, logout, proteção das páginas, cabeçalho |
+| `js/auth.js` | login, cadastro, logout, proteção das páginas, cabeçalho, botão mostrar/ocultar senha (`[data-alternar-senha]`) |
 | `js/graficos.js` | Chart.js: `categorias` (rosca), `historico` (barras), `comparacao` (barras horizontais); destrói e redesenha ao mudar o período |
 | `js/dashboard.js`, `movimentacoes.js`, `categorias.js`, `assistente.js` | lógica de cada tela |
 
