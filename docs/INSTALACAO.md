@@ -73,14 +73,14 @@ Edite `backend/.env`:
 | `SERVIR_FRONTEND` | não | `true` (padrão) faz o backend servir a pasta `frontend/` |
 | `AI_API_KEY` | não | Chave do provedor de IA. Vazia = assistente desligado (resto funciona) |
 | `AI_BASE_URL` | não | Endpoint no padrão OpenAI (padrão `https://api.openai.com/v1`) |
-| `AI_MODEL` | não | Nome do modelo (ex.: `gpt-4o-mini`, `gemini-2.5-flash`, `llama-3.3-70b-versatile`) |
+| `AI_MODEL` | não | Nome do modelo (ex.: `gpt-4o-mini`, `gemini-3.6-flash`, `llama-3.3-70b-versatile`) |
 | `AI_TIMEOUT_MS` | não | Tempo máximo da chamada à IA (padrão 30000) |
 
 ### Provedores de IA testados pela compatibilidade de API
 
 | Provedor | AI_BASE_URL | Exemplo de AI_MODEL | Custo |
 |---|---|---|---|
-| Google Gemini | `https://generativelanguage.googleapis.com/v1beta/openai` | `gemini-2.5-flash` | plano gratuito em https://aistudio.google.com/apikey |
+| Google Gemini | `https://generativelanguage.googleapis.com/v1beta/openai` | `gemini-3.6-flash` | plano gratuito em https://aistudio.google.com/apikey |
 | Groq | `https://api.groq.com/openai/v1` | `llama-3.3-70b-versatile` | plano gratuito |
 | OpenAI | `https://api.openai.com/v1` | `gpt-4o-mini` | pago |
 
@@ -100,7 +100,7 @@ Saída esperada:
 Banco de dados conectado (horário do servidor: ...)
 LucrAI API no ar em http://localhost:3000/api
 Frontend disponível em http://localhost:3000/login.html
-Assistente de IA: configurado (gemini-2.5-flash)   # ou "NÃO configurado"
+Assistente de IA: configurado (gemini-3.6-flash)   # ou "NÃO configurado"
 ```
 
 Abra **http://localhost:3000/login.html** no navegador. Crie uma conta ou

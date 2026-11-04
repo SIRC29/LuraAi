@@ -66,7 +66,7 @@ OpenAI). Configuração no `.env`:
 
 | Provedor | AI_BASE_URL | AI_MODEL (exemplo) |
 |---|---|---|
-| Google Gemini (gratuito) | `https://generativelanguage.googleapis.com/v1beta/openai` | `gemini-2.5-flash` |
+| Google Gemini (gratuito) | `https://generativelanguage.googleapis.com/v1beta/openai` | `gemini-3.6-flash` |
 | Groq (gratuito) | `https://api.groq.com/openai/v1` | `llama-3.3-70b-versatile` |
 | OpenAI | `https://api.openai.com/v1` | `gpt-4o-mini` |
 

@@ -137,7 +137,7 @@ sem receitas; `percentual` é `null` sem total; `comparacao` é `null` sem perí
 
 Resposta `200`:
 ```json
-{ "success": true, "data": { "resposta": "Sua maior despesa no período é Fornecedores...", "fonte": "ia", "modelo": "gemini-2.5-flash", "periodo": { "inicio": "...", "fim": "...", "descricao": "..." }, "resumo": { "receitas": 31257.6, "despesas": 31392, "resultado": -134.4, "margem": -0.43, "situacao": "prejuizo", "quantidadeMovimentacoes": 35 } } }
+{ "success": true, "data": { "resposta": "Sua maior despesa no período é Fornecedores...", "fonte": "ia", "modelo": "gemini-3.6-flash", "periodo": { "inicio": "...", "fim": "...", "descricao": "..." }, "resumo": { "receitas": 31257.6, "despesas": 31392, "resultado": -134.4, "margem": -0.43, "situacao": "prejuizo", "quantidadeMovimentacoes": 35 } } }
 ```
 Sem movimentações no período a resposta vem com `fonte: "sistema"` (texto fixo,
 sem chamar a IA). IA não configurada → `503`; provedor com erro → `502`;
