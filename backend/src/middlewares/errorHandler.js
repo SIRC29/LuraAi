@@ -36,15 +36,36 @@ function errorHandler(erro, req, res, next) {
     return falha(res, conhecido.mensagem, conhecido.status);
   }
 
-  // Banco fora do ar / credenciais erradas
-  if (['ECONNREFUSED', 'ENOTFOUND', 'ETIMEDOUT', '28P01', '3D000', '57P01'].includes(erro.code)) {
-    console.error('Falha ao acessar o banco de dados:', erro.message);
-    return falha(res, 'Banco de dados indisponível no momento. Tente novamente em instantes.', 503);
+  // Banco sem as tabelas: o schema.sql ainda não foi executado.
+  if (erro.code === '42P01') {
+    console.error('Tabela inexistente no banco:', erro.message);
+    return falha(res, 'Banco de dados sem as tabelas do LucrAI. Execute database/schema.sql no SQL Editor do Supabase.', 503);
   }
 
-  // Qualquer outra coisa é bug ou falha inesperada: registra e devolve 500 genérico.
-  console.error('Erro não tratado:', erro);
-  const mensagem = env.NODE_ENV === 'development' ? `Erro interno: ${erro.message}` : 'Erro interno do servidor.';
+  // Banco fora do ar, inalcançável ou credenciais erradas
+  const ERROS_CONEXAO = {
+    ECONNREFUSED: 'o banco recusou a conexão (serviço parado ou porta errada)',
+    ENOTFOUND: 'endereço do banco não encontrado (confira o host da DATABASE_URL)',
+    EAI_AGAIN: 'falha ao resolver o endereço do banco (DNS)',
+    ENETUNREACH: 'rede do banco inalcançável — use o pooler do Supabase (IPv4), não a "Direct connection" (IPv6)',
+    ETIMEDOUT: 'tempo esgotado ao conectar (rede ou pooler errado)',
+    ECONNRESET: 'conexão com o banco foi interrompida',
+    SELF_SIGNED_CERT_IN_CHAIN: 'certificado SSL do banco não aceito (defina DB_SSL=true)',
+    '28P01': 'usuário ou senha do banco incorretos (confira a DATABASE_URL)',
+    '28000': 'usuário do banco inválido (confira a DATABASE_URL)',
+    '3D000': 'banco de dados informado não existe',
+    '57P01': 'o banco encerrou a conexão',
+    XX000: 'o pooler do Supabase recusou a conexão (confira usuário postgres.<ref> e senha)',
+  };
+  if (ERROS_CONEXAO[erro.code]) {
+    console.error(`Falha ao acessar o banco de dados [${erro.code}]:`, erro.message);
+    return falha(res, `Banco de dados indisponível: ${ERROS_CONEXAO[erro.code]}.`, 503);
+  }
+
+  // Qualquer outra coisa é bug ou falha inesperada: registra (com código, para
+  // aparecer nos logs da Vercel/terminal) e devolve 500 genérico.
+  console.error(`Erro não tratado [${erro.code || erro.name || 'sem código'}]:`, erro);
+  const mensagem = env.NODE_ENV === 'development' ? `Erro interno: ${erro.message}` : `Erro interno do servidor (${erro.code || erro.name || 'desconhecido'}).`;
   return falha(res, mensagem, 500);
 }
 

@@ -154,3 +154,22 @@ describe('CORS', () => {
     expect(resposta.body.error.message).toMatch(/CORS/);
   });
 });
+
+describe('Erros de banco viram mensagens que explicam a causa', () => {
+  test.each([
+    ['42P01', /Execute database\/schema.sql/],
+    ['ENETUNREACH', /pooler do Supabase/],
+    ['28P01', /senha do banco/],
+  ])('código %s → 503 com orientação', async (codigo, esperado) => {
+    dbFalso.responder('senha_hash FROM usuarios WHERE email', () => {
+      const erro = new Error('falha simulada');
+      erro.code = codigo;
+      throw erro;
+    });
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    const resposta = await request(app).post('/api/auth/login').send({ email: 'a@b.co', senha: 'Senha@123' });
+    console.error.mockRestore();
+    expect(resposta.status).toBe(503);
+    expect(resposta.body.error.message).toMatch(esperado);
+  });
+});
