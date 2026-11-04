@@ -1,12 +1,87 @@
-const API_URL = window.LUCRAI_CONFIG.API_URL;
-function token(){ return localStorage.getItem('lucrai_token'); }
-async function api(path, options={}) {
-  const headers={'Content-Type':'application/json',...(options.headers||{})};
-  if(token()) headers.Authorization=`Bearer ${token()}`;
-  let response;
-  try { response=await fetch(`${API_URL}${path}`,{...options,headers}); }
-  catch { throw new Error('Não foi possível conectar à API. Verifique se o backend está ativo.'); }
-  const body=await response.json().catch(()=>({success:false,error:{message:'Resposta inválida do servidor.'}}));
-  if(!response.ok||!body.success) throw new Error(body.error?.message||'Ocorreu um erro.');
-  return body.data;
-}
+// -----------------------------------------------------------------------------
+// Cliente da API (Fetch). Centraliza URL, token JWT, tratamento de erros e
+// o formato padrão das respostas ({ success, data, message } / { error }).
+// Uso: await api.get('/dashboard', { query: { inicio, fim } })
+//      await api.post('/movimentacoes', { tipo: 'despesa', ... })
+// -----------------------------------------------------------------------------
+const api = (function () {
+  const { API_URL, CHAVE_TOKEN, CHAVE_USUARIO } = window.LUCRAI_CONFIG;
+
+  function obterToken() {
+    return localStorage.getItem(CHAVE_TOKEN);
+  }
+
+  function salvarSessao(token, usuario) {
+    localStorage.setItem(CHAVE_TOKEN, token);
+    localStorage.setItem(CHAVE_USUARIO, JSON.stringify(usuario));
+  }
+
+  function limparSessao() {
+    localStorage.removeItem(CHAVE_TOKEN);
+    localStorage.removeItem(CHAVE_USUARIO);
+  }
+
+  function usuarioLogado() {
+    try {
+      return JSON.parse(localStorage.getItem(CHAVE_USUARIO) || 'null');
+    } catch (erro) {
+      return null;
+    }
+  }
+
+  // Monta a URL com os parâmetros de consulta, ignorando valores vazios.
+  function montarUrl(caminho, query) {
+    const url = new URL(API_URL + caminho);
+    Object.entries(query || {}).forEach(([chave, valor]) => {
+      if (valor !== undefined && valor !== null && valor !== '') url.searchParams.set(chave, valor);
+    });
+    return url.toString();
+  }
+
+  async function requisitar(caminho, { method = 'GET', body, query } = {}) {
+    const headers = { Accept: 'application/json' };
+    if (body !== undefined) headers['Content-Type'] = 'application/json';
+    const token = obterToken();
+    if (token) headers.Authorization = `Bearer ${token}`;
+
+    let resposta;
+    try {
+      resposta = await fetch(montarUrl(caminho, query), {
+        method,
+        headers,
+        body: body !== undefined ? JSON.stringify(body) : undefined,
+      });
+    } catch (erro) {
+      throw new Error('Não foi possível conectar à API. Verifique se o backend está em execução.');
+    }
+
+    const corpo = await resposta.json().catch(() => ({ success: false, error: { message: 'Resposta inválida do servidor.' } }));
+
+    // Sessão expirada ou token inválido numa rota privada: volta para o login.
+    if (resposta.status === 401 && token && !caminho.startsWith('/auth/login')) {
+      limparSessao();
+      window.location.href = 'login.html?motivo=sessao';
+      return new Promise(() => {}); // interrompe a execução enquanto a página troca
+    }
+
+    if (!resposta.ok || !corpo.success) {
+      const erro = new Error((corpo.error && corpo.error.message) || 'Ocorreu um erro inesperado.');
+      erro.status = resposta.status;
+      erro.detalhes = corpo.error && corpo.error.detalhes;
+      throw erro;
+    }
+
+    return corpo.data;
+  }
+
+  return {
+    get: (caminho, opcoes) => requisitar(caminho, { ...opcoes, method: 'GET' }),
+    post: (caminho, body, opcoes) => requisitar(caminho, { ...opcoes, method: 'POST', body }),
+    put: (caminho, body, opcoes) => requisitar(caminho, { ...opcoes, method: 'PUT', body }),
+    del: (caminho, opcoes) => requisitar(caminho, { ...opcoes, method: 'DELETE' }),
+    obterToken,
+    salvarSessao,
+    limparSessao,
+    usuarioLogado,
+  };
+})();

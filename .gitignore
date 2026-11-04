@@ -1,0 +1,16 @@
+# Dependências
+node_modules/
+
+# Segredos — nunca versionar
+.env
+backend/.env
+*.env.local
+
+# Logs e temporários
+npm-debug.log*
+coverage/
+.DS_Store
+Thumbs.db
+
+# Cache de ferramentas do editor
+.impeccable/

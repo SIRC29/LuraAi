@@ -1,19 +1,111 @@
-<!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Movimentações | LucrAI</title><link rel="stylesheet" href="css/style.css">
-<script src="js/config.js"></script><script src="js/api.js" defer></script><script src="js/ui.js" defer></script><script src="js/auth.js" defer></script>
-<script src="js/movimentacoes.js" defer></script><script src="js/layout.js" defer></script></head><body><header class="topo"><a class="marca" href="index.html">LucrAI</a><nav class="nav"><a href="index.html">Dashboard</a><a href="movimentacoes.html">Movimentações</a><a href="categorias.html">Categorias</a><a href="assistente.html">Assistente IA</a></nav><div class="usuario"><span data-usuario></span> · <a href="#" data-sair>Sair</a></div></header>
-<main class="container"><h1>Movimentações</h1><p class="muted">Registre e acompanhe receitas e despesas.</p><div id="mensagem" class="mensagem"></div>
-<section class="painel"><h2>Nova movimentação</h2><form id="form-mov"><input type="hidden" id="id"><div class="form-grid">
-<div class="campo"><label for="tipo">Tipo</label><select id="tipo" required><option value="despesa">Despesa</option><option value="receita">Receita</option></select></div>
-<div class="campo"><label for="categoria">Categoria</label><select id="categoria" required><option value="">Carregando...</option></select></div>
-<div class="campo"><label for="descricao">Descrição</label><input id="descricao" maxlength="240" required></div>
-<div class="campo"><label for="valor">Valor (R$)</label><input id="valor" type="number" min="0.01" step="0.01" required></div>
-<div class="campo"><label for="data">Data</label><input id="data" type="date" required></div>
-<div class="campo" style="justify-content:end"><button>Salvar movimentação</button></div></div></form></section>
-<section class="painel" style="margin-top:18px"><h2>Registros</h2><div class="filtros">
-<div class="campo"><label for="f-tipo">Tipo</label><select id="f-tipo"><option value="">Todos</option><option value="receita">Receita</option><option value="despesa">Despesa</option></select></div>
-<div class="campo"><label for="f-categoria_id">Categoria (ID)</label><input id="f-categoria_id" placeholder="UUID da categoria"></div>
-<div class="campo"><label for="f-inicio">De</label><input id="f-inicio" type="date"></div><div class="campo"><label for="f-fim">Até</label><input id="f-fim" type="date"></div><button id="filtrar">Filtrar</button></div>
-<div class="tabela-wrap"><table><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Tipo</th><th>Valor</th><th>Ações</th></tr></thead><tbody id="lista"></tbody></table></div></section></main>
-</body></html>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Movimentações | LucrAI</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/componentes.css">
+  <script src="js/config.js"></script>
+  <script src="js/api.js" defer></script>
+  <script src="js/ui.js" defer></script>
+  <script src="js/auth.js" defer></script>
+  <script src="js/movimentacoes.js" defer></script>
+</head>
+<body data-privada="true" data-pagina="movimentacoes">
+  <header class="topo" data-cabecalho>
+    <a class="marca" href="index.html">Lucr<span>AI</span></a>
+    <nav class="nav" aria-label="Navegação principal">
+      <a href="index.html" data-pagina="dashboard">Dashboard</a>
+      <a href="movimentacoes.html" data-pagina="movimentacoes">Movimentações</a>
+      <a href="categorias.html" data-pagina="categorias">Categorias</a>
+      <a href="assistente.html" data-pagina="assistente">Assistente IA</a>
+    </nav>
+    <div class="usuario">
+      <span data-usuario-nome>…</span>
+      <button type="button" data-sair>Sair</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="cabecalho-pagina">
+      <div>
+        <h1>Movimentações</h1>
+        <p class="texto-suave">Registre e acompanhe as receitas e despesas do seu negócio.</p>
+      </div>
+    </div>
+
+    <div id="mensagem" class="mensagem" role="alert"></div>
+
+    <!-- Formulário de cadastro/edição -->
+    <section class="painel">
+      <h2 id="titulo-form">Nova movimentação</h2>
+      <form id="form-movimentacao" novalidate>
+        <div class="form-grid">
+          <div class="campo">
+            <label for="tipo">Tipo</label>
+            <select id="tipo" name="tipo" required>
+              <option value="despesa">Despesa</option>
+              <option value="receita">Receita</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="categoria_id">Categoria</label>
+            <select id="categoria_id" name="categoria_id" required><option value="">Carregando...</option></select>
+          </div>
+          <div class="campo" style="grid-column: span 2">
+            <label for="descricao">Descrição</label>
+            <input id="descricao" name="descricao" maxlength="240" placeholder="Ex.: Conta de luz de outubro" required>
+          </div>
+          <div class="campo">
+            <label for="valor">Valor (R$)</label>
+            <input id="valor" name="valor" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0,00" required>
+          </div>
+          <div class="campo">
+            <label for="data">Data</label>
+            <input id="data" name="data" type="date" required>
+          </div>
+        </div>
+        <div class="acoes-form">
+          <button type="submit" id="botao-salvar">Salvar movimentação</button>
+          <button type="button" id="botao-cancelar" class="botao-secundario" hidden>Cancelar edição</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Listagem com filtros -->
+    <section class="painel">
+      <h2>Registros</h2>
+      <div class="filtros">
+        <div class="campo">
+          <label for="f-tipo">Tipo</label>
+          <select id="f-tipo">
+            <option value="">Todos</option>
+            <option value="receita">Receitas</option>
+            <option value="despesa">Despesas</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="f-categoria">Categoria</label>
+          <select id="f-categoria"><option value="">Todas</option></select>
+        </div>
+        <div class="campo"><label for="f-inicio">De</label><input id="f-inicio" type="date"></div>
+        <div class="campo"><label for="f-fim">Até</label><input id="f-fim" type="date"></div>
+        <button type="button" id="filtrar">Filtrar</button>
+        <button type="button" id="limpar-filtros" class="botao-secundario">Limpar</button>
+      </div>
+      <p class="texto-suave texto-pequeno" id="resumo-lista"></p>
+      <div class="tabela-wrap">
+        <table>
+          <thead>
+            <tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Tipo</th><th class="numero">Valor</th><th class="acoes">Ações</th></tr>
+          </thead>
+          <tbody id="lista"><tr><td colspan="6">Carregando...</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">LucrAI · Assistente Inteligente para Gestão Financeira</footer>
+</body>
+</html>

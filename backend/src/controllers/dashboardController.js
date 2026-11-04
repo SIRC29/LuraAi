@@ -1,10 +1,21 @@
-const service=require('../services/dashboardService');
-const {success,fail}=require('../utils/http');
-exports.obter=async(req,res,next)=>{
+// -----------------------------------------------------------------------------
+// Controller do dashboard: GET /api/dashboard?inicio=AAAA-MM-DD&fim=AAAA-MM-DD
+// Sem inicio/fim devolve todo o histórico do usuário.
+// -----------------------------------------------------------------------------
+const dashboardService = require('../services/dashboardService');
+const { sucesso, falha } = require('../utils/http');
+const { validarPeriodo } = require('../utils/validacao');
+
+async function obter(req, res, next) {
   try {
-    const {inicio,fim}=req.query;
-    if((inicio&&!/^\d{4}-\d{2}-\d{2}$/.test(inicio))||(fim&&!/^\d{4}-\d{2}-\d{2}$/.test(fim))||(inicio&&fim&&inicio>fim))
-      return fail(res,'Período inválido.');
-    return success(res,await service.obter(req.user.id,{inicio,fim}));
-  } catch(e){next(e);}
-};
+    const { erros, dados } = validarPeriodo(req.query);
+    if (erros.length) return falha(res, erros[0], 400, erros);
+
+    const dashboard = await dashboardService.obter(req.usuario.id, dados);
+    return sucesso(res, dashboard);
+  } catch (erro) {
+    return next(erro);
+  }
+}
+
+module.exports = { obter };

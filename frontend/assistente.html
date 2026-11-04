@@ -1,8 +1,73 @@
-<!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Assistente IA | LucrAI</title><link rel="stylesheet" href="css/style.css">
-<script src="js/config.js"></script><script src="js/api.js" defer></script><script src="js/ui.js" defer></script><script src="js/auth.js" defer></script>
-<script src="js/assistente.js" defer></script><script src="js/layout.js" defer></script></head><body><header class="topo"><a class="marca" href="index.html">LucrAI</a><nav class="nav"><a href="index.html">Dashboard</a><a href="movimentacoes.html">Movimentações</a><a href="categorias.html">Categorias</a><a href="assistente.html">Assistente IA</a></nav><div class="usuario"><span data-usuario></span> · <a href="#" data-sair>Sair</a></div></header>
-<main class="container"><h1>Assistente LucrAI</h1><p class="muted">Faça perguntas sobre suas movimentações e indicadores financeiros.</p><section class="painel"><div id="chat" class="chat"><div class="fala assistente">Olá! Posso analisar seus dados financeiros cadastrados. Faça uma pergunta para começar.</div></div>
-<form id="form-chat" class="chat-form"><input id="pergunta" maxlength="1500" placeholder="Ex.: Qual é minha maior despesa?" required><button>Enviar</button></form></section><p class="muted">As respostas usam os dados enviados pelo backend à IA. Recomendações são informativas e não garantem resultados.</p></main>
-</body></html>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Assistente IA | LucrAI</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/componentes.css">
+  <script src="js/config.js"></script>
+  <script src="js/api.js" defer></script>
+  <script src="js/ui.js" defer></script>
+  <script src="js/auth.js" defer></script>
+  <script src="js/assistente.js" defer></script>
+</head>
+<body data-privada="true" data-pagina="assistente">
+  <header class="topo" data-cabecalho>
+    <a class="marca" href="index.html">Lucr<span>AI</span></a>
+    <nav class="nav" aria-label="Navegação principal">
+      <a href="index.html" data-pagina="dashboard">Dashboard</a>
+      <a href="movimentacoes.html" data-pagina="movimentacoes">Movimentações</a>
+      <a href="categorias.html" data-pagina="categorias">Categorias</a>
+      <a href="assistente.html" data-pagina="assistente">Assistente IA</a>
+    </nav>
+    <div class="usuario">
+      <span data-usuario-nome>…</span>
+      <button type="button" data-sair>Sair</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="cabecalho-pagina">
+      <div>
+        <h1>Assistente LucrAI</h1>
+        <p class="texto-suave">Pergunte sobre a situação financeira do seu negócio. As respostas usam somente os seus dados cadastrados.</p>
+      </div>
+      <div class="filtros" style="margin:0">
+        <div class="campo">
+          <label for="periodo-chat">Período analisado</label>
+          <select id="periodo-chat">
+            <option value="mes">Este mês</option>
+            <option value="30">Últimos 30 dias</option>
+            <option value="90" selected>Últimos 3 meses</option>
+            <option value="ano">Este ano</option>
+            <option value="todos">Todo o histórico</option>
+          </select>
+        </div>
+        <button type="button" id="limpar-chat" class="botao-secundario">Limpar conversa</button>
+      </div>
+    </div>
+
+    <section class="painel">
+      <div class="chips" aria-label="Perguntas sugeridas">
+        <button type="button" class="chip" data-sugestao="Qual é minha maior despesa?">Qual é minha maior despesa?</button>
+        <button type="button" class="chip" data-sugestao="Como posso aumentar meu lucro?">Como posso aumentar meu lucro?</button>
+        <button type="button" class="chip" data-sugestao="Onde estou gastando mais dinheiro?">Onde estou gastando mais?</button>
+        <button type="button" class="chip" data-sugestao="Como está minha situação financeira neste período?">Como está minha situação?</button>
+        <button type="button" class="chip" data-sugestao="Quais despesas estão prejudicando meu negócio?">Quais despesas prejudicam meu negócio?</button>
+      </div>
+
+      <div id="chat" class="chat" aria-live="polite"
+           data-boas-vindas="Olá! Sou o assistente do LucrAI. Posso analisar suas receitas e despesas cadastradas e sugerir melhorias. Escolha o período acima e faça uma pergunta — ou toque numa sugestão."></div>
+
+      <form id="form-chat" class="chat-form" novalidate>
+        <input id="pergunta" maxlength="1500" autocomplete="off" placeholder="Escreva sua pergunta..." required>
+        <button type="submit" id="botao-enviar">Enviar</button>
+      </form>
+      <p class="texto-suave texto-pequeno" style="margin-top:12px">As recomendações são informativas, baseadas nos dados que você cadastrou, e não garantem resultados. O assistente não cria nem altera movimentações.</p>
+    </section>
+  </main>
+
+  <footer class="rodape">LucrAI · Assistente Inteligente para Gestão Financeira</footer>
+</body>
+</html>

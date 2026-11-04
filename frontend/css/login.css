@@ -1,0 +1,65 @@
+/* =============================================================================
+   LucrAI — telas de acesso (login.html e cadastro.html)
+   ============================================================================= */
+
+.auth-fundo {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  background: linear-gradient(145deg, #0f5132 0%, #15803d 55%, #22a35a 100%);
+}
+
+.auth-cartao {
+  background: #fff;
+  width: min(440px, 100%);
+  padding: 36px 32px 28px;
+  border-radius: 18px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+}
+
+.auth-cartao .marca {
+  color: var(--cor-primaria-escura);
+  font-size: 1.7rem;
+  display: inline-block;
+  margin-bottom: 12px;
+}
+
+.auth-cartao .marca span {
+  color: var(--cor-primaria);
+}
+
+.auth-cartao h1 {
+  font-size: 1.4rem;
+}
+
+.auth-cartao form {
+  margin-top: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.auth-cartao button[type='submit'] {
+  width: 100%;
+  padding: 12px;
+  margin-top: 4px;
+}
+
+.auth-rodape {
+  margin: 22px 0 0;
+  text-align: center;
+  color: var(--cor-texto-suave);
+}
+
+.auth-dica {
+  font-size: 0.8rem;
+  color: var(--cor-texto-suave);
+}
+
+@media (max-width: 480px) {
+  .auth-cartao {
+    padding: 28px 20px 22px;
+  }
+}

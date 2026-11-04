@@ -1,26 +1,187 @@
-exigirLogin();
-let graficoCategorias,graficoHistorico;
-async function carregarDashboard(){
- const periodo=document.querySelector('#periodo').value;
- let filtros=intervalo(periodo);
- if(periodo==='personalizado'){filtros={inicio:document.querySelector('#inicio').value,fim:document.querySelector('#fim').value};}
- const qs=new URLSearchParams(Object.fromEntries(Object.entries(filtros).filter(([,v])=>v)));
- try{
-  const d=await api(`/dashboard?${qs}`);
-  document.querySelector('#receitas').textContent=moeda(d.totais.receitas);
-  document.querySelector('#despesas').textContent=moeda(d.totais.despesas);
-  document.querySelector('#resultado').textContent=moeda(d.totais.resultado);
-  document.querySelector('#margem').textContent=d.totais.margem===null?'Não disponível':`${d.totais.margem.toFixed(1)}%`;
-  document.querySelector('#resultado').className=d.totais.resultado<0?'negativo':'positivo';
-  document.querySelector('#maior-categoria').textContent=d.despesasPorCategoria[0]?.nome||'Sem despesas';
-  document.querySelector('#recentes').innerHTML=d.recentes.length?d.recentes.map(m=>`<tr><td>${escapeHtml(m.descricao)}</td><td>${escapeHtml(m.categoria)}</td><td>${m.tipo}</td><td>${moeda(m.valor)}</td><td>${new Date(`${m.data}T12:00:00`).toLocaleDateString('pt-BR')}</td></tr>`).join(''):'<tr><td colspan="5">Nenhuma movimentação neste período.</td></tr>';
-  if(graficoCategorias)graficoCategorias.destroy();
-  graficoCategorias=new Chart(document.querySelector('#grafico-categorias'),{type:'doughnut',data:{labels:d.despesasPorCategoria.map(x=>x.nome),datasets:[{data:d.despesasPorCategoria.map(x=>x.total)}]},options:{responsive:true,plugins:{legend:{position:'bottom'}}}});
-  if(graficoHistorico)graficoHistorico.destroy();
-  graficoHistorico=new Chart(document.querySelector('#grafico-historico'),{type:'bar',data:{labels:d.historico.map(x=>x.mes),datasets:[{label:'Receitas',data:d.historico.map(x=>x.receitas)},{label:'Despesas',data:d.historico.map(x=>x.despesas)}]},options:{responsive:true}});
- }catch(e){mostrarMensagem(document.querySelector('#mensagem'),e.message);}
-}
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-document.querySelector('#periodo').addEventListener('change',e=>{document.querySelector('#personalizado').hidden=e.target.value!=='personalizado';if(e.target.value!=='personalizado')carregarDashboard();});
-document.querySelector('#aplicar-periodo').addEventListener('click',carregarDashboard);
-carregarDashboard();
+// -----------------------------------------------------------------------------
+// Dashboard: indicadores, análise financeira, gráficos e movimentações recentes.
+// Todos os números vêm prontos do backend (GET /api/dashboard); aqui só exibimos.
+// -----------------------------------------------------------------------------
+(function () {
+  const selectPeriodo = document.querySelector('#periodo');
+  const blocoPersonalizado = document.querySelector('#periodo-personalizado');
+  const inputInicio = document.querySelector('#inicio');
+  const inputFim = document.querySelector('#fim');
+  const mensagem = document.querySelector('#mensagem');
+  const CHAVE_PERIODO = 'lucrai_periodo';
+
+  const el = (seletor) => document.querySelector(seletor);
+  const { escapeHtml, formatarMoeda, formatarPercentual, formatarData } = ui;
+
+  function periodoSelecionado() {
+    const opcao = selectPeriodo.value;
+    if (opcao === 'personalizado') return { inicio: inputInicio.value, fim: inputFim.value };
+    return ui.intervaloPeriodo(opcao);
+  }
+
+  function renderizarIndicadores(d) {
+    const t = d.totais;
+    el('#receitas').textContent = formatarMoeda(t.receitas);
+    el('#despesas').textContent = formatarMoeda(t.despesas);
+    el('#resultado').textContent = formatarMoeda(t.resultado);
+    el('#margem').textContent = t.margem === null ? 'Não disponível' : formatarPercentual(t.margem);
+
+    const cartaoResultado = el('#cartao-resultado');
+    cartaoResultado.classList.toggle('positivo', t.resultado > 0);
+    cartaoResultado.classList.toggle('negativo', t.resultado < 0);
+
+    const rotulos = { lucro: 'Lucro no período', prejuizo: 'Prejuízo no período', equilibrio: 'Equilíbrio (resultado zero)', sem_dados: 'Sem movimentações' };
+    el('#resultado-legenda').textContent = rotulos[t.situacao] || '';
+    el('#receitas-legenda').textContent = `${t.quantidadeMovimentacoes} lançamento(s) no período`;
+    el('#despesas-legenda').textContent = d.despesasPorCategoria[0] ? `Maior: ${d.despesasPorCategoria[0].nome}` : 'Nenhuma despesa';
+    el('#margem-legenda').textContent = t.margem === null ? 'Sem receitas para calcular' : 'Resultado ÷ receitas';
+    el('#descricao-periodo').textContent = `Período: ${d.periodo.descricao}`;
+  }
+
+  function renderizarInsights(d) {
+    const lista = el('#insights');
+    const rotulos = { fato: 'Fato', alerta: 'Alerta', sugestao: 'Sugestão' };
+    lista.innerHTML = d.insights
+      .map((i) => `<li class="insight ${escapeHtml(i.tipo)}"><span class="rotulo">${rotulos[i.tipo] || ''}</span>${escapeHtml(i.texto)}</li>`)
+      .join('');
+  }
+
+  function renderizarTabelaCategorias(d) {
+    const corpo = el('#tabela-categorias');
+    if (!d.despesasPorCategoria.length) {
+      corpo.innerHTML = `<tr><td colspan="4">${ui.htmlVazio('Nenhuma despesa no período', 'Cadastre despesas para ver a participação por categoria.')}</td></tr>`;
+      return;
+    }
+    corpo.innerHTML = d.despesasPorCategoria
+      .map(
+        (c) => `<tr>
+          <td>${escapeHtml(c.nome)}</td>
+          <td class="numero valor-despesa">${formatarMoeda(c.total)}</td>
+          <td class="numero">${formatarPercentual(c.percentual)}</td>
+          <td><div class="barra-percentual"><i style="width:${Math.min(100, c.percentual || 0)}%"></i></div></td>
+        </tr>`
+      )
+      .join('');
+  }
+
+  function renderizarComparacao(d) {
+    const painel = el('#painel-comparacao');
+    const lista = el('#lista-comparacao');
+    const emAlta = el('#categorias-alta');
+
+    if (!d.comparacao) {
+      painel.hidden = true;
+      graficos.limpar('grafico-comparacao');
+      return;
+    }
+    painel.hidden = false;
+    const c = d.comparacao;
+    el('#descricao-comparacao').textContent = `Período anterior: ${formatarData(c.periodoAnterior.inicio)} a ${formatarData(c.periodoAnterior.fim)}`;
+
+    const areaGrafico = el('#grafico-comparacao').parentElement;
+    if (c.anterior.quantidadeMovimentacoes === 0) {
+      lista.innerHTML = `<li>${ui.htmlVazio('Sem base de comparação', 'Não há movimentações no período anterior.')}</li>`;
+      emAlta.innerHTML = '';
+      areaGrafico.hidden = true;
+      graficos.limpar('grafico-comparacao');
+      return;
+    }
+    areaGrafico.hidden = false;
+
+    const linha = (nome, atual, anterior, variacao, inverter) => {
+      let classe = '';
+      if (variacao !== null && variacao !== 0) classe = (variacao > 0) !== inverter ? 'variacao-desce' : 'variacao-sobe';
+      const texto = variacao === null ? '—' : `${variacao > 0 ? '+' : ''}${formatarPercentual(variacao)}`;
+      return `<li><span>${nome}</span><span>${formatarMoeda(anterior)} → <strong>${formatarMoeda(atual)}</strong> <span class="${classe}">${texto}</span></span></li>`;
+    };
+    lista.innerHTML =
+      linha('Receitas', d.totais.receitas, c.anterior.receitas, c.variacao.receitas, false) +
+      linha('Despesas', d.totais.despesas, c.anterior.despesas, c.variacao.despesas, true) +
+      `<li><span>Resultado</span><span>${formatarMoeda(c.anterior.resultado)} → <strong>${formatarMoeda(d.totais.resultado)}</strong></span></li>`;
+
+    emAlta.innerHTML = d.categoriasEmAlta.length
+      ? `<p class="texto-suave texto-pequeno">Categorias com gasto em alta:</p>` +
+        d.categoriasEmAlta.map((cat) => `<li><span>${escapeHtml(cat.nome)}</span><span>${formatarMoeda(cat.totalAnterior)} → <strong>${formatarMoeda(cat.totalAtual)}</strong> <span class="variacao-sobe">+${formatarPercentual(cat.variacaoPercentual)}</span></span></li>`).join('')
+      : '<p class="texto-suave texto-pequeno">Nenhuma categoria de despesa aumentou em relação ao período anterior.</p>';
+
+    graficos.comparacao('grafico-comparacao', d.totais, c);
+  }
+
+  function renderizarGraficos(d) {
+    el('#vazio-categorias').hidden = d.despesasPorCategoria.length > 0;
+    el('#vazio-historico').hidden = d.historicoMensal.length > 0;
+    graficos.categorias('grafico-categorias', d.despesasPorCategoria);
+    graficos.historico('grafico-historico', d.historicoMensal);
+  }
+
+  function renderizarRecentes(d) {
+    const corpo = el('#recentes');
+    if (!d.recentes.length) {
+      corpo.innerHTML = `<tr><td colspan="5">${ui.htmlVazio('Nenhuma movimentação neste período', 'Registre receitas e despesas na tela Movimentações.')}</td></tr>`;
+      return;
+    }
+    corpo.innerHTML = d.recentes
+      .map(
+        (m) => `<tr>
+          <td>${formatarData(m.data)}</td>
+          <td>${escapeHtml(m.descricao)}</td>
+          <td>${escapeHtml(m.categoria)}</td>
+          <td>${ui.badgeTipo(m.tipo)}</td>
+          <td class="numero ${m.tipo === 'receita' ? 'valor-receita' : 'valor-despesa'}">${m.tipo === 'receita' ? '+' : '-'} ${formatarMoeda(m.valor)}</td>
+        </tr>`
+      )
+      .join('');
+  }
+
+  async function carregarDashboard() {
+    const periodo = periodoSelecionado();
+    if (selectPeriodo.value === 'personalizado' && (!periodo.inicio || !periodo.fim)) {
+      return ui.mostrarMensagem(mensagem, 'Informe a data inicial e a final do período personalizado.');
+    }
+    if (periodo.inicio && periodo.fim && periodo.inicio > periodo.fim) {
+      return ui.mostrarMensagem(mensagem, 'A data inicial não pode ser maior que a final.');
+    }
+
+    ui.limparMensagem(mensagem);
+    el('#recentes').innerHTML = `<tr><td colspan="5">${ui.htmlCarregando()}</td></tr>`;
+    try {
+      const dados = await api.get('/dashboard', { query: periodo });
+      renderizarIndicadores(dados);
+      renderizarInsights(dados);
+      renderizarTabelaCategorias(dados);
+      renderizarGraficos(dados);
+      renderizarComparacao(dados);
+      renderizarRecentes(dados);
+      sessionStorage.setItem(CHAVE_PERIODO, JSON.stringify({ opcao: selectPeriodo.value, ...periodo }));
+    } catch (erro) {
+      ui.mostrarMensagem(mensagem, erro.message);
+      el('#recentes').innerHTML = `<tr><td colspan="5">${ui.htmlVazio('Não foi possível carregar', erro.message)}</td></tr>`;
+    }
+  }
+
+  function restaurarPeriodo() {
+    try {
+      const salvo = JSON.parse(sessionStorage.getItem(CHAVE_PERIODO) || 'null');
+      if (!salvo) return;
+      selectPeriodo.value = salvo.opcao;
+      if (salvo.opcao === 'personalizado') {
+        inputInicio.value = salvo.inicio;
+        inputFim.value = salvo.fim;
+      }
+    } catch (erro) {
+      /* ignora preferências corrompidas */
+    }
+  }
+
+  selectPeriodo.addEventListener('change', () => {
+    const personalizado = selectPeriodo.value === 'personalizado';
+    blocoPersonalizado.hidden = !personalizado;
+    if (!personalizado) carregarDashboard();
+  });
+  el('#aplicar-periodo').addEventListener('click', carregarDashboard);
+  inputFim.max = ui.hojeLocal();
+
+  restaurarPeriodo();
+  blocoPersonalizado.hidden = selectPeriodo.value !== 'personalizado';
+  carregarDashboard();
+})();

@@ -1,15 +1,31 @@
 {
-  "name": "lucr-ai-backend",
+  "name": "lucrai-backend",
   "version": "1.0.0",
+  "description": "API REST do LucrAI — Assistente Inteligente para Gestão Financeira",
   "private": true,
-  "type": "commonjs",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
-    "test": "jest --runInBand"
+    "test": "jest --runInBand",
+    "test:integracao": "jest --runInBand --config jest.integracao.config.js"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "testTimeout": 20000,
+    "setupFiles": [
+      "<rootDir>/tests/setup.js"
+    ],
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "/tests/integracao/"
+    ]
   },
   "dependencies": {
-    "bcrypt": "^5.1.1",
+    "bcrypt": "^6.0.0",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
     "express": "^4.21.2",

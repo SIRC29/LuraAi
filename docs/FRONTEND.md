@@ -1,3 +1,63 @@
-# Frontend
+# Frontend (HTML + CSS + JavaScript puro)
 
-Frontend estático sem framework. Abra via servidor HTTP local. `config.js` define a URL da API; `api.js` centraliza Fetch e token; cada página possui seu script. Chart.js é carregado por CDN na tela de dashboard.
+Sem framework e sem build: os arquivos são servidos como estão. Por padrão o
+próprio backend serve a pasta `frontend/` em `http://localhost:3000/`.
+
+## Telas
+
+| Arquivo | Script | O que faz |
+|---|---|---|
+| `login.html` | `auth.js` | e-mail + senha, mensagens de validação, link para cadastro; já logado → dashboard |
+| `cadastro.html` | `auth.js` | nome, e-mail, senha, confirmação; sucesso → login com aviso |
+| `index.html` | `dashboard.js` + `graficos.js` | 4 indicadores, análise financeira (fatos/alertas/sugestões), gráfico de rosca por categoria, barras por mês, tabela de participação, comparação com período anterior (gráfico + lista + categorias em alta), recentes, filtro de período (este mês, 30 dias, 3 meses, ano, todo o histórico, personalizado) |
+| `movimentacoes.html` | `movimentacoes.js` | formulário (tipo → categorias do tipo), lista com filtros (tipo, categoria, período), resumo da lista, editar (mesmo formulário), excluir com confirmação |
+| `categorias.html` | `categorias.js` | formulário, duas tabelas (receita/despesa) com quantidade de movimentações, editar, excluir (desabilitado quando em uso) |
+| `assistente.html` | `assistente.js` | chat com histórico da sessão (sessionStorage), período analisado, perguntas sugeridas, indicador "digitando", erros em balão, limpar conversa |
+
+Todas as páginas privadas têm `<body data-privada="true">`: `auth.js`
+redireciona ao login quando não há token e monta o cabeçalho (nome do usuário,
+link ativo, botão Sair).
+
+## Arquivos JavaScript (ordem de carregamento)
+
+| Arquivo | Responsabilidade |
+|---|---|
+| `js/config.js` | `API_URL` (detecta se a página é servida pelo backend ou por Live Server/http-server) e nomes das chaves do localStorage. Sem segredos. |
+| `js/api.js` | `api.get/post/put/del`: monta URL e query, envia o Bearer, interpreta `{ success, data, error }`, lança `Error` com `message`, `status` e `detalhes`; 401 em rota privada → limpa a sessão e volta ao login |
+| `js/ui.js` | formatação (moeda, percentual, data, mês), `escapeHtml` (toda string da API passa por aqui antes de virar HTML), mensagens, estados vazio/carregando, `intervaloPeriodo`, `botaoCarregando` |
+| `js/auth.js` | login, cadastro, logout, proteção das páginas, cabeçalho |
+| `js/graficos.js` | Chart.js: `categorias` (rosca), `historico` (barras), `comparacao` (barras horizontais); destrói e redesenha ao mudar o período |
+| `js/dashboard.js`, `movimentacoes.js`, `categorias.js`, `assistente.js` | lógica de cada tela |
+
+## CSS
+
+| Arquivo | Conteúdo |
+|---|---|
+| `css/style.css` | variáveis de cor, reset, cabeçalho/navegação, layout, formulários, botões, tabelas, responsivo |
+| `css/login.css` | fundo e cartão das telas de acesso |
+| `css/dashboard.css` | cartões de indicadores, gráficos, insights, barras de participação, comparação |
+| `css/componentes.css` | mensagens, badges, estados vazio/carregando, chips, chat |
+
+Paleta: verde (`--cor-primaria`) para receitas/positivo, vermelho para
+despesas/negativo, âmbar para alertas. Fonte do sistema (sem download).
+Responsivo em 860 px (uma coluna) e 600 px (celular: cartões 2×2, navegação em
+linha própria, formulário de chat empilhado).
+
+## Contrato com o backend
+
+Os nomes dos campos são os mesmos da API (`categoria_id`, `descricao`,
+`valor`, `data`...). Valores chegam como número e datas como `AAAA-MM-DD`;
+a formatação para `R$` e `DD/MM/AAAA` é feita no `ui.js`.
+
+A data "hoje" dos filtros é calculada no fuso do navegador (`ui.hojeLocal`),
+sem `toISOString()` (que usa UTC e erraria perto da meia-noite).
+
+## Como servir de outra forma
+
+- **Live Server (VS Code)** em `frontend/`: abre na porta 5500; `config.js` aponta para `localhost:3000`.
+- **http-server**: `npx http-server frontend -p 8080`.
+- Outra porta: adicione a origem em `FRONTEND_ORIGIN` no `backend/.env`.
+
+Abrir os arquivos direto do disco (`file://`) também funciona para as telas,
+mas alguns navegadores bloqueiam `fetch` a partir de `file://`; prefira um
+servidor.

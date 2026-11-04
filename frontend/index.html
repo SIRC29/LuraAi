@@ -1,12 +1,132 @@
-<!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dashboard | LucrAI</title><link rel="stylesheet" href="css/style.css">
-<script src="js/config.js"></script><script src="js/api.js" defer></script><script src="js/ui.js" defer></script><script src="js/auth.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script><script src="js/dashboard.js" defer></script><script src="js/layout.js" defer></script></head><body><header class="topo"><a class="marca" href="index.html">LucrAI</a><nav class="nav"><a href="index.html">Dashboard</a><a href="movimentacoes.html">Movimentações</a><a href="categorias.html">Categorias</a><a href="assistente.html">Assistente IA</a></nav><div class="usuario"><span data-usuario></span> · <a href="#" data-sair>Sair</a></div></header>
-<main class="container"><div class="cabecalho"><div><h1>Visão geral</h1><p class="muted">Acompanhe a saúde financeira do seu negócio.</p></div>
-<div class="filtros"><div class="campo"><label for="periodo">Período</label><select id="periodo"><option value="mes">Este mês</option><option value="30">Últimos 30 dias</option><option value="90">Últimos 3 meses</option><option value="ano">Este ano</option><option value="todos">Todo o período</option><option value="personalizado">Personalizado</option></select></div><div id="personalizado" hidden class="filtros"><div class="campo"><label for="inicio">De</label><input type="date" id="inicio"></div><div class="campo"><label for="fim">Até</label><input type="date" id="fim"></div><button id="aplicar-periodo">Aplicar</button></div></div></div>
-<div id="mensagem" class="mensagem"></div><section class="grid">
-<div class="card indicador"><span>Receitas</span><strong id="receitas">—</strong></div><div class="card indicador"><span>Despesas</span><strong id="despesas">—</strong></div><div class="card indicador"><span>Resultado</span><strong id="resultado">—</strong></div><div class="card indicador"><span>Margem de lucro</span><strong id="margem">—</strong></div></section>
-<div class="duas-colunas"><section class="painel"><h2>Despesas por categoria</h2><canvas id="grafico-categorias" class="grafico"></canvas><p class="muted">Maior categoria: <strong id="maior-categoria">—</strong></p></section><section class="painel"><h2>Receitas x despesas</h2><canvas id="grafico-historico" class="grafico"></canvas></section></div>
-<section class="painel" style="margin-top:18px"><h2>Movimentações recentes</h2><div class="tabela-wrap"><table><thead><tr><th>Descrição</th><th>Categoria</th><th>Tipo</th><th>Valor</th><th>Data</th></tr></thead><tbody id="recentes"><tr><td colspan="5">Carregando...</td></tr></tbody></table></div></section></main><footer class="rodape">LucrAI · Gestão financeira inteligente</footer>
-</body></html>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard | LucrAI</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/componentes.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <script src="js/config.js"></script>
+  <script src="js/api.js" defer></script>
+  <script src="js/ui.js" defer></script>
+  <script src="js/auth.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.0/chart.umd.min.js" defer></script>
+  <script src="js/graficos.js" defer></script>
+  <script src="js/dashboard.js" defer></script>
+</head>
+<body data-privada="true" data-pagina="dashboard">
+  <header class="topo" data-cabecalho>
+    <a class="marca" href="index.html">Lucr<span>AI</span></a>
+    <nav class="nav" aria-label="Navegação principal">
+      <a href="index.html" data-pagina="dashboard">Dashboard</a>
+      <a href="movimentacoes.html" data-pagina="movimentacoes">Movimentações</a>
+      <a href="categorias.html" data-pagina="categorias">Categorias</a>
+      <a href="assistente.html" data-pagina="assistente">Assistente IA</a>
+    </nav>
+    <div class="usuario">
+      <span data-usuario-nome>…</span>
+      <button type="button" data-sair>Sair</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="cabecalho-pagina">
+      <div>
+        <h1>Visão geral</h1>
+        <p class="texto-suave" id="descricao-periodo">Carregando período...</p>
+      </div>
+      <div class="filtros" style="margin:0">
+        <div class="campo">
+          <label for="periodo">Período</label>
+          <select id="periodo">
+            <option value="mes">Este mês</option>
+            <option value="30">Últimos 30 dias</option>
+            <option value="90">Últimos 3 meses</option>
+            <option value="ano">Este ano</option>
+            <option value="todos">Todo o histórico</option>
+            <option value="personalizado">Personalizado</option>
+          </select>
+        </div>
+        <div id="periodo-personalizado" class="filtros" style="margin:0" hidden>
+          <div class="campo"><label for="inicio">De</label><input type="date" id="inicio"></div>
+          <div class="campo"><label for="fim">Até</label><input type="date" id="fim"></div>
+          <button type="button" id="aplicar-periodo">Aplicar</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="mensagem" class="mensagem" role="alert"></div>
+
+    <!-- Indicadores principais -->
+    <section class="indicadores" aria-label="Indicadores financeiros">
+      <div class="indicador receitas"><span>Receitas</span><strong id="receitas">—</strong><small id="receitas-legenda"></small></div>
+      <div class="indicador despesas"><span>Despesas</span><strong id="despesas">—</strong><small id="despesas-legenda"></small></div>
+      <div class="indicador resultado" id="cartao-resultado"><span>Resultado</span><strong id="resultado">—</strong><small id="resultado-legenda"></small></div>
+      <div class="indicador margem"><span>Margem de lucro</span><strong id="margem">—</strong><small id="margem-legenda"></small></div>
+    </section>
+
+    <!-- Análise financeira -->
+    <section class="painel" style="margin-top:18px">
+      <h2>Análise financeira</h2>
+      <ul id="insights" class="insights"><li class="insight">Carregando análise...</li></ul>
+    </section>
+
+    <!-- Gráficos -->
+    <div class="duas-colunas">
+      <section class="painel">
+        <h2>Despesas por categoria</h2>
+        <div class="grafico-wrap">
+          <canvas id="grafico-categorias" aria-label="Gráfico de despesas por categoria"></canvas>
+        </div>
+        <div id="vazio-categorias" class="vazio" hidden><strong>Sem despesas no período</strong>O gráfico aparece quando houver despesas cadastradas.</div>
+      </section>
+      <section class="painel">
+        <h2>Receitas x despesas por mês</h2>
+        <div class="grafico-wrap">
+          <canvas id="grafico-historico" aria-label="Gráfico de receitas e despesas por mês"></canvas>
+        </div>
+        <div id="vazio-historico" class="vazio" hidden><strong>Sem movimentações no período</strong>Cadastre receitas e despesas para ver a evolução mensal.</div>
+      </section>
+    </div>
+
+    <div class="duas-colunas">
+      <!-- Participação por categoria -->
+      <section class="painel">
+        <h2>Onde o dinheiro está indo</h2>
+        <div class="tabela-wrap">
+          <table>
+            <thead><tr><th>Categoria</th><th class="numero">Total</th><th class="numero">% das despesas</th><th style="width:30%">Participação</th></tr></thead>
+            <tbody id="tabela-categorias"><tr><td colspan="4">Carregando...</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Comparação com o período anterior -->
+      <section class="painel" id="painel-comparacao" hidden>
+        <h2>Comparação com o período anterior</h2>
+        <p class="texto-suave texto-pequeno" id="descricao-comparacao"></p>
+        <div class="grafico-wrap" style="height:200px"><canvas id="grafico-comparacao" aria-label="Comparação entre períodos"></canvas></div>
+        <ul id="lista-comparacao" class="comparacao-lista" style="margin-top:12px"></ul>
+        <ul id="categorias-alta" class="comparacao-lista" style="margin-top:12px"></ul>
+      </section>
+    </div>
+
+    <!-- Movimentações recentes -->
+    <section class="painel" style="margin-top:18px">
+      <div class="cabecalho-pagina" style="margin-bottom:10px">
+        <h2 style="margin:0">Movimentações recentes</h2>
+        <a href="movimentacoes.html" class="texto-pequeno">Ver todas →</a>
+      </div>
+      <div class="tabela-wrap">
+        <table>
+          <thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Tipo</th><th class="numero">Valor</th></tr></thead>
+          <tbody id="recentes"><tr><td colspan="5">Carregando...</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">LucrAI · Assistente Inteligente para Gestão Financeira</footer>
+</body>
+</html>

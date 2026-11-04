@@ -1,3 +1,11 @@
-const router=require('express').Router(); const c=require('../controllers/categoriaController');
-router.get('/',c.listar); router.post('/',c.criar); router.put('/:id',c.atualizar); router.delete('/:id',c.excluir);
-module.exports=router;
+const { Router } = require('express');
+const categoriaController = require('../controllers/categoriaController');
+
+const router = Router();
+
+router.get('/', categoriaController.listar);
+router.post('/', categoriaController.criar);
+router.put('/:id', categoriaController.atualizar);
+router.delete('/:id', categoriaController.excluir);
+
+module.exports = router;

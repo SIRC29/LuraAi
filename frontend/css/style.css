@@ -1,5 +1,385 @@
-:root{font-family:Inter,system-ui,Arial,sans-serif;color:#17221d;background:#f4f7f5;--verde:#16734b;--escuro:#123d2d;--borda:#dfe8e2}
-*{box-sizing:border-box}body{margin:0}a{color:var(--verde);text-decoration:none}button,.botao{border:0;border-radius:9px;padding:11px 16px;background:var(--verde);color:white;font-weight:650;cursor:pointer}button:hover,.botao:hover{filter:brightness(.94)}button:disabled{opacity:.6;cursor:wait}.perigo{background:#b83232}.secundario{background:#e8f1ec;color:var(--escuro)}
-.topo{background:var(--escuro);color:white;padding:15px 4%;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}.marca{font-size:1.35rem;font-weight:800;color:white}.nav{display:flex;gap:16px;flex-wrap:wrap}.nav a{color:#e5f3eb}.usuario{font-size:.9rem;color:#d2e7da}
-.container{width:min(1180px,92%);margin:28px auto}.cabecalho{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}h1{margin:0 0 8px;font-size:1.8rem}h2{font-size:1.15rem;margin-top:0}.muted{color:#68766e}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.card,.painel{background:white;border:1px solid var(--borda);border-radius:14px;padding:20px;box-shadow:0 4px 16px #163d2d0a}.indicador span{color:#64736a;font-size:.9rem}.indicador strong{display:block;font-size:1.6rem;margin-top:10px;overflow-wrap:anywhere}.positivo{color:#16834f}.negativo{color:#c23b3b}.duas-colunas{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}.grafico{height:280px}.filtros{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin:18px 0}.campo{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;min-width:0}.campo label{font-weight:650;font-size:.9rem}.campo input,.campo select,.campo textarea,input,select,textarea{font:inherit}input,select,textarea{border:1px solid #ccd9d0;border-radius:8px;padding:11px;background:white;min-width:0}.campo input,.campo select{width:100%}.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.form-grid .campo{margin:0}.largura-total{grid-column:1/-1}table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #e9efeb}th{color:#65736b;font-weight:650} .tabela-wrap{overflow-x:auto}.mensagem{margin:12px 0;padding:10px;border-radius:8px}.mensagem:empty{display:none}.mensagem.erro,.erro-chat{background:#fff0ef;color:#a12c2c}.mensagem.sucesso{background:#e9f8ef;color:#17643e}.auth-bg{min-height:100vh;display:grid;place-items:center;padding:24px;background:linear-gradient(140deg,#123d2d,#20865a)}.auth-card{background:white;width:min(430px,100%);padding:32px;border-radius:18px;box-shadow:0 20px 60px #0003}.auth-card h1{color:var(--escuro)}.auth-card .campo{margin:18px 0}.auth-card button{width:100%}.auth-card p{margin-top:20px;text-align:center}.chat{height:390px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:16px;background:#f7faf8;border:1px solid var(--borda);border-radius:12px;margin-bottom:14px}.fala{padding:12px 15px;border-radius:12px;max-width:85%;white-space:pre-wrap;line-height:1.5}.fala.usuario{background:#dcefe4;align-self:flex-end}.fala.assistente{background:white;border:1px solid var(--borda);align-self:flex-start}.erro-chat{padding:12px;border-radius:10px;align-self:flex-start}.chat-form{display:flex;gap:10px}.chat-form input{flex:1}.rodape{text-align:center;padding:28px;color:#758179;font-size:.85rem}
-@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.duas-colunas{grid-template-columns:1fr}}@media(max-width:560px){.grid{grid-template-columns:1fr 1fr;gap:9px}.card,.painel{padding:14px}.indicador strong{font-size:1.25rem}.form-grid{grid-template-columns:1fr}.largura-total{grid-column:auto}.topo{align-items:flex-start}.nav{gap:10px}.chat-form{flex-direction:column}.container{margin:20px auto}}
+/* =============================================================================
+   LucrAI — estilos base (identidade visual, layout, formulários, tabelas)
+   Outros arquivos: login.css (telas de acesso), dashboard.css (indicadores e
+   gráficos), componentes.css (badges, chat, estados de carregamento/vazio).
+   ============================================================================= */
+
+:root {
+  /* Paleta: verde = dinheiro/positivo; vermelho = despesa/negativo */
+  --cor-primaria: #15803d;
+  --cor-primaria-escura: #0f5132;
+  --cor-primaria-clara: #dcfce7;
+  --cor-receita: #15803d;
+  --cor-despesa: #dc2626;
+  --cor-despesa-clara: #fee2e2;
+  --cor-alerta: #b45309;
+  --cor-alerta-clara: #fef3c7;
+  --cor-info-clara: #e0f2fe;
+  --cor-texto: #1f2937;
+  --cor-texto-suave: #556070;
+  --cor-fundo: #f3f6f4;
+  --cor-superficie: #ffffff;
+  --cor-borda: #e2e8e4;
+  --raio: 12px;
+  --sombra: 0 2px 10px rgba(15, 81, 50, 0.06);
+  --fonte: 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* O atributo hidden precisa vencer qualquer display definido por classe. */
+[hidden] {
+  display: none !important;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--fonte);
+  color: var(--cor-texto);
+  background: var(--cor-fundo);
+  line-height: 1.5;
+}
+
+a {
+  color: var(--cor-primaria);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+h1 {
+  font-size: 1.6rem;
+  margin: 0 0 4px;
+}
+
+h2 {
+  font-size: 1.1rem;
+  margin: 0 0 14px;
+}
+
+.texto-suave {
+  color: var(--cor-texto-suave);
+  margin: 0;
+}
+
+.texto-pequeno {
+  font-size: 0.85rem;
+}
+
+/* ----------------------------------------------------------------- cabeçalho */
+.topo {
+  background: var(--cor-primaria-escura);
+  color: #fff;
+  padding: 0 4%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 62px;
+  flex-wrap: wrap;
+}
+
+.marca {
+  font-weight: 800;
+  font-size: 1.35rem;
+  color: #fff;
+  letter-spacing: -0.02em;
+}
+
+.marca span {
+  color: #86efac;
+}
+
+.nav {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.nav a {
+  color: #d1fae5;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-weight: 500;
+}
+
+.nav a:hover {
+  background: rgba(255, 255, 255, 0.08);
+  text-decoration: none;
+}
+
+.nav a.ativo {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+.usuario {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9rem;
+  color: #d1fae5;
+}
+
+.usuario button {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: #fff;
+  padding: 6px 12px;
+  font-size: 0.85rem;
+}
+
+/* ------------------------------------------------------------------- layout */
+.container {
+  width: min(1180px, 92%);
+  margin: 26px auto 40px;
+}
+
+.cabecalho-pagina {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.painel {
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  padding: 20px;
+  box-shadow: var(--sombra);
+}
+
+.painel + .painel {
+  margin-top: 18px;
+}
+
+.duas-colunas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin-top: 18px;
+}
+
+.rodape {
+  text-align: center;
+  color: var(--cor-texto-suave);
+  font-size: 0.85rem;
+  padding: 20px;
+}
+
+/* -------------------------------------------------------------- formulários */
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.campo label {
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  border: 1px solid #cbd5d0;
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: #fff;
+  width: 100%;
+  min-width: 0;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid rgba(21, 128, 61, 0.35);
+  border-color: var(--cor-primaria);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+}
+
+.acoes-form {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+.filtros {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.filtros .campo {
+  min-width: 150px;
+  flex: 1 1 150px;
+}
+
+/* ------------------------------------------------------------------- botões */
+button,
+.botao {
+  font: inherit;
+  font-weight: 600;
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 16px;
+  background: var(--cor-primaria);
+  color: #fff;
+  cursor: pointer;
+  transition: filter 0.15s, transform 0.05s;
+  white-space: nowrap;
+}
+
+button:hover,
+.botao:hover {
+  filter: brightness(0.94);
+  text-decoration: none;
+}
+
+button:active {
+  transform: translateY(1px);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.botao-secundario {
+  background: #e8f0eb;
+  color: var(--cor-primaria-escura);
+}
+
+.botao-perigo {
+  background: var(--cor-despesa);
+}
+
+.botao-link {
+  background: transparent;
+  color: var(--cor-primaria);
+  padding: 6px 10px;
+}
+
+.botao-pequeno {
+  padding: 6px 10px;
+  font-size: 0.85rem;
+}
+
+/* ------------------------------------------------------------------- tabelas */
+.tabela-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 11px 10px;
+  border-bottom: 1px solid #edf2ee;
+  vertical-align: middle;
+}
+
+th {
+  color: var(--cor-texto-suave);
+  font-weight: 600;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+td.numero,
+th.numero {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+td.acoes {
+  white-space: nowrap;
+  text-align: right;
+}
+
+tr:hover td {
+  background: #fafcfa;
+}
+
+.valor-receita {
+  color: var(--cor-receita);
+  font-weight: 600;
+}
+
+.valor-despesa {
+  color: var(--cor-despesa);
+  font-weight: 600;
+}
+
+/* -------------------------------------------------------------- responsivo */
+@media (max-width: 860px) {
+  .duas-colunas {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .topo {
+    padding: 10px 4%;
+  }
+
+  .nav {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .nav a {
+    padding: 8px 6px;
+    font-size: 0.9rem;
+  }
+
+  .container {
+    width: 94%;
+    margin-top: 18px;
+  }
+
+  .painel {
+    padding: 14px;
+  }
+
+  h1 {
+    font-size: 1.35rem;
+  }
+
+  th,
+  td {
+    padding: 9px 6px;
+  }
+}

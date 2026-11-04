@@ -1,0 +1,195 @@
+/* =============================================================================
+   LucrAI — dashboard (indicadores, gráficos, análise financeira)
+   ============================================================================= */
+
+.indicadores {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.indicador {
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  padding: 18px 20px;
+  box-shadow: var(--sombra);
+}
+
+.indicador span {
+  display: block;
+  color: var(--cor-texto-suave);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.indicador strong {
+  display: block;
+  font-size: 1.55rem;
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.indicador small {
+  display: block;
+  margin-top: 6px;
+  color: var(--cor-texto-suave);
+  font-size: 0.8rem;
+  min-height: 1.2em;
+}
+
+/* A cor do indicador fica no rótulo (sem borda grossa brigando com os cantos arredondados). */
+.indicador.receitas span {
+  color: var(--cor-receita);
+}
+
+.indicador.despesas span {
+  color: var(--cor-despesa);
+}
+
+.indicador.resultado.positivo span {
+  color: var(--cor-receita);
+}
+
+.indicador.resultado.negativo span {
+  color: var(--cor-despesa);
+}
+
+.indicador.margem span {
+  color: #0369a1;
+}
+
+.positivo strong {
+  color: var(--cor-receita);
+}
+
+.negativo strong {
+  color: var(--cor-despesa);
+}
+
+/* Gráficos: altura fixa para o Chart.js não crescer sem limite */
+.grafico-wrap {
+  position: relative;
+  height: 280px;
+}
+
+.grafico-wrap.alto {
+  height: 320px;
+}
+
+.legenda-grafico {
+  margin-top: 10px;
+  font-size: 0.85rem;
+  color: var(--cor-texto-suave);
+}
+
+/* Análise financeira */
+.insights {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.insight {
+  padding: 12px 14px;
+  border-radius: 10px;
+  border-left: 4px solid var(--cor-primaria);
+  background: var(--cor-primaria-clara);
+  font-size: 0.95rem;
+}
+
+.insight.alerta {
+  border-left-color: var(--cor-alerta);
+  background: var(--cor-alerta-clara);
+}
+
+.insight.sugestao {
+  border-left-color: #0284c7;
+  background: var(--cor-info-clara);
+}
+
+.insight .rotulo {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-right: 6px;
+  opacity: 0.8;
+}
+
+/* Barra de participação por categoria */
+.barra-percentual {
+  height: 8px;
+  border-radius: 4px;
+  background: #edf2ee;
+  overflow: hidden;
+  min-width: 90px;
+}
+
+.barra-percentual i {
+  display: block;
+  height: 100%;
+  background: var(--cor-despesa);
+  border-radius: 4px;
+}
+
+.barra-percentual.receita i {
+  background: var(--cor-receita);
+}
+
+.comparacao-lista {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.comparacao-lista li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid #edf2ee;
+  font-size: 0.92rem;
+}
+
+.variacao-sobe {
+  color: var(--cor-despesa);
+  font-weight: 600;
+}
+
+.variacao-desce {
+  color: var(--cor-receita);
+  font-weight: 600;
+}
+
+@media (max-width: 860px) {
+  .indicadores {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .indicadores {
+    gap: 10px;
+  }
+
+  .indicador {
+    padding: 14px;
+  }
+
+  .indicador strong {
+    font-size: 1.25rem;
+  }
+
+  .grafico-wrap {
+    height: 240px;
+  }
+}
