@@ -22,25 +22,30 @@ link ativo, botão Sair).
 
 | Arquivo | Responsabilidade |
 |---|---|
+| `js/tema.js` | carregado sem `defer` no `<head>`: aplica o tema salvo (`lucrai_tema` no localStorage: `claro`, `escuro` ou `sistema`) antes da primeira pintura, via `data-tema` no `<html>`; expõe `tema.definir/preferencia/atual` e dispara o evento `lucrai:tema` |
 | `js/config.js` | `API_URL` (detecta se a página é servida pelo backend ou por Live Server/http-server) e nomes das chaves do localStorage. Sem segredos. |
 | `js/api.js` | `api.get/post/put/del`: monta URL e query, envia o Bearer, interpreta `{ success, data, error }`, lança `Error` com `message`, `status` e `detalhes`; 401 em rota privada → limpa a sessão e volta ao login |
 | `js/ui.js` | formatação (moeda, percentual, data, mês), `escapeHtml` (toda string da API passa por aqui antes de virar HTML), mensagens, estados vazio/carregando, `intervaloPeriodo`, `botaoCarregando` |
 | `js/auth.js` | login, cadastro, logout, proteção das páginas, capa/abas (nome, inicial do avatar, aba ativa), botão mostrar/ocultar senha (`[data-alternar-senha]`) |
+| `js/configuracoes.js` | botão de engrenagem (`[data-config]`, na capa e nas telas de acesso): monta o menu "Configurações" com o controle Claro / Escuro / Sistema; fecha com Esc ou clique fora |
 | `js/chat.js` | `chatIA.criar(...)`: lógica do chat compartilhada pela tela Assistente e pelo flutuante — conversa no sessionStorage, envio com período/tela/últimas falas, indicador "digitando", formatação segura da resposta (parágrafos, listas, negrito) e balão de erro com "Tentar novamente" |
 | `js/assistente-flutuante.js` | botão fixo no canto inferior direito das telas internas que abre um mini chat com a IA (via `chat.js`); mesma conversa da tela Assistente, envia a tela atual (`tela`) ao backend; fica aberto ao trocar de página; não é carregado em `assistente.html` |
-| `js/graficos.js` | Chart.js: `categorias` (rosca), `historico` (barras), `comparacao` (barras horizontais); destrói e redesenha ao mudar o período |
+| `js/graficos.js` | Chart.js: `categorias` (rosca), `historico` (barras), `comparacao` (barras horizontais); lê as cores dos tokens do CSS (`--cat-1..6`, `--grafico-*`) na hora de desenhar e redesenha ao mudar o período ou o tema |
 | `js/dashboard.js`, `movimentacoes.js`, `categorias.js`, `assistente.js` | lógica de cada tela |
 
 ## CSS
 
 | Arquivo | Conteúdo |
 |---|---|
-| `css/style.css` | tokens (cores, fonte, raios), capa do fichário com as abas (navegação lateral; no celular vira faixa de abas no alto), página/folhas, formulários, botões, tabelas, responsivo |
+| `css/style.css` | tokens (cores, fonte, raios) e o tema escuro (`:root[data-tema='escuro']` redefine os tokens), menu de configurações, capa do fichário com as abas (navegação lateral; no celular vira faixa de abas no alto), página/folhas, formulários, botões, tabelas, responsivo |
 | `css/login.css` | telas de acesso: capa com demonstrativo ilustrativo + folha do formulário |
 | `css/dashboard.css` | demonstrativo do período (receitas − despesas = resultado, margem), gráficos, análise financeira, barras de participação, comparação |
 | `css/componentes.css` | mensagens, badges, estados vazio/carregando, chips, chat, assistente flutuante |
 
 Conceito visual ("a pasta do contador") e tokens estão em `DESIGN.md` na raiz.
+Tema claro e escuro: a preferência fica no navegador (`localStorage`), o padrão
+acompanha o sistema e a troca cruza as cores em 220 ms; a paleta das categorias
+tem uma versão por tema, as duas validadas para daltonismo.
 Verde = receita/positivo, vermelho = despesa/negativo, âmbar = alerta.
 Fonte Hanken Grotesk (Google Fonts, liberada na CSP do backend), com numerais
 tabulares nos valores. Responsivo em 860 px (abas no alto, uma coluna) e

@@ -19,19 +19,19 @@
 .mensagem.erro {
   background: var(--despesa-fundo);
   color: var(--despesa-texto);
-  border-color: #f3c3c0;
+  border-color: var(--despesa-borda);
 }
 
 .mensagem.sucesso {
   background: var(--receita-fundo);
   color: var(--receita-texto);
-  border-color: #bfe3cb;
+  border-color: var(--receita-borda);
 }
 
 .mensagem.info {
   background: var(--info-fundo);
   color: var(--info-texto);
-  border-color: #c9d6fb;
+  border-color: var(--info-borda);
 }
 
 /* Campo de senha com botão mostrar/ocultar */
@@ -167,10 +167,14 @@ h2 .badge {
   font-weight: 500;
 }
 
+.chip {
+  transition: background var(--transicao), border-color var(--transicao), color var(--transicao);
+}
+
 .chip:hover {
   background: var(--folha-2);
   border-color: var(--acao);
-  color: var(--acao-escura);
+  color: var(--link);
 }
 
 /* ------------------------------------------------------------------- chat */
@@ -186,6 +190,9 @@ h2 .badge {
   margin-top: 18px;
   border-top: 1px solid var(--regua);
   scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: var(--regua-2) transparent;
+  scrollbar-gutter: stable;
 }
 
 .fala {
@@ -223,7 +230,7 @@ h2 .badge {
 }
 
 .fala.usuario {
-  background: var(--tinta);
+  background: var(--bolha-usuario);
   color: #fff;
   align-self: flex-end;
   border-bottom-right-radius: 4px;
@@ -243,7 +250,7 @@ h2 .badge {
 
 .fala.erro {
   background: var(--despesa-fundo);
-  border: 1px solid #f3c3c0;
+  border: 1px solid var(--despesa-borda);
   color: var(--despesa-texto);
   align-self: flex-start;
 }
@@ -347,14 +354,18 @@ h2 .badge {
   height: 54px;
   padding: 0;
   border-radius: 50%;
-  background: var(--tinta);
+  background: var(--flutuante-fundo);
+  color: var(--flutuante-texto);
   box-shadow: 0 10px 24px -6px rgba(11, 46, 33, 0.5);
   display: grid;
   place-items: center;
+  transition: background var(--transicao), transform var(--transicao), box-shadow var(--transicao);
 }
 
 .chat-flutuante-botao:hover {
-  background: var(--tinta-2);
+  background: var(--flutuante-fundo-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px -8px rgba(11, 46, 33, 0.55);
 }
 
 .chat-flutuante-botao svg,
@@ -377,7 +388,7 @@ h2 .badge {
   background: var(--folha);
   border: 1px solid var(--regua-2);
   border-radius: 14px;
-  box-shadow: 0 24px 56px -16px rgba(11, 46, 33, 0.45);
+  box-shadow: var(--sombra-flutuante);
   display: flex;
   flex-direction: column;
   overflow: hidden;

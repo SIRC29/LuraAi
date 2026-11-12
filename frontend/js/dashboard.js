@@ -9,6 +9,7 @@
   const inputFim = document.querySelector('#fim');
   const mensagem = document.querySelector('#mensagem');
   const CHAVE_PERIODO = 'lucrai_periodo';
+  let ultimosDados = null; // para redesenhar as amostras de cor quando o tema muda
 
   const el = (seletor) => document.querySelector(seletor);
   const { escapeHtml, formatarMoeda, formatarPercentual, formatarData } = ui;
@@ -156,6 +157,7 @@
     el('#recentes').innerHTML = `<tr><td colspan="5">${ui.htmlCarregando()}</td></tr>`;
     try {
       const dados = await api.get('/dashboard', { query: periodo });
+      ultimosDados = dados;
       renderizarIndicadores(dados);
       renderizarInsights(dados);
       renderizarTabelaCategorias(dados);
@@ -190,6 +192,12 @@
   });
   el('#aplicar-periodo').addEventListener('click', carregarDashboard);
   inputFim.max = ui.hojeLocal();
+
+  // Os gráficos se redesenham sozinhos (graficos.js); a tabela de categorias
+  // precisa trocar as amostras de cor.
+  document.addEventListener('lucrai:tema', () => {
+    if (ultimosDados) renderizarTabelaCategorias(ultimosDados);
+  });
 
   restaurarPeriodo();
   blocoPersonalizado.hidden = selectPeriodo.value !== 'personalizado';

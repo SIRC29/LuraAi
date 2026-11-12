@@ -49,6 +49,38 @@
   --acao: #15803d;
   --acao-escura: #0f6a32;
   --foco: 0 0 0 3px rgba(21, 128, 61, 0.28);
+  --link: var(--acao-escura);
+
+  /* Detalhes que mudam com o tema (o escuro redefine cada um abaixo) */
+  --regua-hover: #a9b7b0;
+  --aba-ativa-texto: var(--tinta);
+  --capa-borda: transparent;
+  --selecao: rgba(21, 128, 61, 0.22);
+  --receita-borda: #bfe3cb;
+  --despesa-borda: #f3c3c0;
+  --info-borda: #c9d6fb;
+  --bolha-usuario: var(--tinta);
+  --flutuante-fundo: var(--tinta);
+  --flutuante-fundo-hover: var(--tinta-2);
+  --flutuante-texto: #fff;
+  --sombra-flutuante: 0 24px 56px -16px rgba(11, 46, 33, 0.45);
+  --sombra-menu: 0 18px 40px -18px rgba(11, 46, 33, 0.45);
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234b5a52' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+  /* Gráficos (lidos pelo graficos.js em tempo de desenho) */
+  --grafico-texto: #4b5a52;
+  --grafico-grade: #e3e9e5;
+  --grafico-tooltip: #0b2e21;
+  --grafico-anterior: #b9c6bf;
+  /* Paleta das categorias: verde-tinta, âmbar, menta, barro, ardósia, framboesa
+     (validada para daltonismo; o escuro usa degraus mais escuros da mesma ordem). */
+  --cat-1: #136a34;
+  --cat-2: #eda100;
+  --cat-3: #2fb58a;
+  --cat-4: #c0562b;
+  --cat-5: #6676bd;
+  --cat-6: #c2498a;
+  --cat-outras: #8a968f;
 
   --raio: 6px;
   --raio-g: 10px;
@@ -58,6 +90,83 @@
 
   color-scheme: light;
   accent-color: var(--acao);
+}
+
+/* Tema escuro: a mesa vira madeira escura, as folhas ficam em verde-grafite e a
+   capa sobe um degrau de valor (mesmo matiz), para continuar separada da mesa.
+   Todos os textos passam de 4,5:1 sobre a folha; os semânticos ganham versões
+   mais claras e fundos profundos em vez de pastéis. */
+:root[data-tema='escuro'] {
+  /* A capa sobe um degrau em relação à mesa, para o fichário continuar lendo
+     como objeto separado da folha (no claro a mesa é mais clara que a capa). */
+  --tinta: #0f3a2b;
+  --tinta-2: #174d3b;
+  --tinta-3: #1f6249;
+
+  --mesa: #0f1713;
+  --folha: #17211c;
+  --folha-2: #1c2823;
+  --folha-3: #22302a;
+  --regua: #2a3a32;
+  --regua-2: #37493f;
+  --regua-forte: #c8d8ce;
+  --regua-hover: #4f6459;
+
+  --texto: #e7eee9;
+  --texto-2: #b4c1b9;
+  --texto-3: #8f9d95;
+
+  --receita: #22a04d;
+  --receita-texto: #5ccf88;
+  --receita-fundo: #15301f;
+  --receita-borda: #24533a;
+  --despesa: #e5484d;
+  --despesa-texto: #f28b8b;
+  --despesa-fundo: #3a1c1c;
+  --despesa-borda: #5a2a2a;
+  --alerta: #d97706;
+  --alerta-texto: #f5b45c;
+  --alerta-fundo: #3a2a12;
+  --info: #60a5fa;
+  --info-texto: #93b8fb;
+  --info-fundo: #1a2440;
+  --info-borda: #2b3a66;
+
+  --link: #4cc47a;
+  --foco: 0 0 0 3px rgba(127, 224, 168, 0.35);
+  --aba-ativa-texto: var(--texto);
+  --capa-borda: rgba(255, 255, 255, 0.08);
+  --selecao: rgba(127, 224, 168, 0.3);
+  --bolha-usuario: #1b5a44;
+  --flutuante-fundo: var(--tinta-realce);
+  --flutuante-fundo-hover: #93e8b8;
+  --flutuante-texto: var(--tinta);
+  --sombra-flutuante: 0 24px 56px -16px rgba(0, 0, 0, 0.7);
+  --sombra-menu: 0 18px 40px -18px rgba(0, 0, 0, 0.75);
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b4c1b9' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+  --grafico-texto: #b4c1b9;
+  --grafico-grade: #2a3a32;
+  --grafico-tooltip: #2f4038;
+  --grafico-anterior: #4f6459;
+  --cat-1: #2a8f4e;
+  --cat-2: #c08f22;
+  --cat-3: #2e9a76;
+  --cat-4: #c96538;
+  --cat-5: #7a8ad0;
+  --cat-6: #c75a92;
+  --cat-outras: #6b786f;
+
+  color-scheme: dark;
+}
+
+/* Troca de tema: as cores cruzam em 220ms em vez de saltar. A classe fica no
+   <html> só durante a transição (ver js/tema.js). */
+.tema-mudando,
+.tema-mudando *,
+.tema-mudando *::before,
+.tema-mudando *::after {
+  transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease, box-shadow 220ms ease !important;
 }
 
 *,
@@ -87,11 +196,11 @@ body {
 }
 
 ::selection {
-  background: rgba(21, 128, 61, 0.22);
+  background: var(--selecao);
 }
 
 a {
-  color: var(--acao-escura);
+  color: var(--link);
   text-decoration: none;
   text-underline-offset: 3px;
 }
@@ -163,6 +272,7 @@ p {
   display: flex;
   flex-direction: column;
   padding: 22px 0 18px 18px;
+  border-right: 1px solid var(--capa-borda);
 }
 
 .marca {
@@ -235,13 +345,17 @@ p {
   text-decoration: none;
 }
 
+.aba:hover svg {
+  opacity: 1;
+}
+
 .aba:focus-visible {
   box-shadow: inset 0 0 0 2px var(--tinta-realce);
 }
 
 .aba.ativo {
   background: var(--mesa);
-  color: var(--tinta);
+  color: var(--aba-ativa-texto);
   font-weight: 600;
 }
 
@@ -271,18 +385,28 @@ p {
   box-shadow: 4px -4px 0 4px var(--mesa);
 }
 
+/* Rodapé da capa: usuário em cima; configurações e sair numa linha abaixo. */
 .capa-rodape {
   margin-top: auto;
   padding: 14px 14px 0 10px;
   margin-right: 18px;
   border-top: 1px solid rgba(255, 255, 255, 0.12);
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
   gap: 10px;
 }
 
+.capa-rodape .config {
+  justify-self: start;
+}
+
+.capa-rodape .botao-sair {
+  justify-self: end;
+}
+
 .usuario-info {
+  grid-column: 1 / -1;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -442,7 +566,7 @@ textarea::placeholder {
 input:hover,
 select:hover,
 textarea:hover {
-  border-color: #a9b7b0;
+  border-color: var(--regua-hover);
 }
 
 input:focus,
@@ -467,7 +591,7 @@ input[type='number'] {
 select {
   appearance: none;
   padding-right: 34px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234b5a52' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: var(--chevron);
   background-repeat: no-repeat;
   background-position: right 10px center;
   background-size: 16px;
@@ -553,7 +677,7 @@ button:disabled {
 
 .botao-secundario:hover {
   background: var(--folha-2);
-  border-color: #a9b7b0;
+  border-color: var(--regua-hover);
 }
 
 /* Ação destrutiva: discreta até ser focada, e sempre separada das vizinhas. */
@@ -571,7 +695,7 @@ button:disabled {
 
 .botao-link {
   background: transparent;
-  color: var(--acao-escura);
+  color: var(--link);
   padding: 6px 10px;
 }
 
@@ -603,6 +727,7 @@ td {
   padding: 11px 10px;
   border-bottom: 1px solid var(--regua);
   vertical-align: middle;
+  transition: background var(--transicao);
 }
 
 th {
@@ -648,6 +773,162 @@ tbody tr:hover td {
 .valor-despesa {
   color: var(--despesa-texto);
   font-weight: 600;
+}
+
+/* ----------------------------------------------------------- configurações */
+/* Engrenagem na capa; o menu abre como uma ficha sobre a mesa, acima do botão
+   no desktop e abaixo dele no celular (onde a capa fica no alto). */
+.config {
+  position: relative;
+}
+
+.botao-config {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  background: transparent;
+  color: var(--tinta-texto-suave);
+  border: 1px solid transparent;
+  display: inline-grid;
+  place-items: center;
+}
+
+.botao-config svg {
+  width: 19px;
+  height: 19px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 320ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.botao-config:hover,
+.botao-config[aria-expanded='true'] {
+  color: #fff;
+  background: var(--tinta-2);
+}
+
+.botao-config:hover svg,
+.botao-config[aria-expanded='true'] svg {
+  transform: rotate(30deg);
+}
+
+.botao-config:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--tinta-realce);
+}
+
+.config-menu {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 10px);
+  z-index: 60;
+  width: 272px;
+  padding: 14px 14px 12px;
+  background: var(--folha);
+  color: var(--texto);
+  border: 1px solid var(--regua-2);
+  border-radius: var(--raio-g);
+  box-shadow: var(--sombra-menu);
+  transform-origin: bottom left;
+  animation: config-abrir 160ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@keyframes config-abrir {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+}
+
+.config-titulo {
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--texto-3);
+  margin-bottom: 12px;
+}
+
+.config-grupo {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.config-grupo legend {
+  padding: 0;
+  margin-bottom: 8px;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+/* Controle segmentado: três opções, a escolhida sobe como uma folha. */
+.segmentos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  background: var(--folha-3);
+  border-radius: 8px;
+}
+
+.segmento {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 9px 6px 8px;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--texto-2);
+  cursor: pointer;
+  transition: background var(--transicao), color var(--transicao), box-shadow var(--transicao);
+}
+
+.segmento input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.segmento svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.segmento:hover {
+  color: var(--texto);
+}
+
+.segmento.ativo {
+  background: var(--folha);
+  color: var(--texto);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), inset 0 0 0 1px var(--regua);
+}
+
+.segmento:has(input:focus-visible) {
+  box-shadow: var(--foco);
+}
+
+.config-dica {
+  margin-top: 10px;
+  font-size: 0.78rem;
+  color: var(--texto-3);
 }
 
 /* -------------------------------------------------------------- responsivo */
@@ -700,10 +981,25 @@ tbody tr:hover td {
     margin: 0;
     padding: 0;
     border: 0;
+    display: flex;
+    gap: 6px;
+  }
+
+  .usuario-info {
+    grid-column: auto;
+    margin-right: 4px;
   }
 
   .usuario-info [data-usuario-nome] {
     max-width: 120px;
+  }
+
+  .config-menu {
+    left: auto;
+    right: 0;
+    bottom: auto;
+    top: calc(100% + 8px);
+    transform-origin: top right;
   }
 
   .botao-sair span {
@@ -794,6 +1090,10 @@ tbody tr:hover td {
 
   .filtros-compactos .campo {
     flex: 1 1 100%;
+  }
+
+  .usuario-info [data-usuario-nome] {
+    max-width: 72px;
   }
 
   th,

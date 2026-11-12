@@ -148,10 +148,43 @@
 }
 
 .auth-folha {
+  position: relative;
   display: grid;
   place-items: center;
   padding: 40px 24px;
   background: var(--mesa);
+}
+
+/* Engrenagem no canto da folha (aqui não há capa com rodapé). */
+.config-auth {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+}
+
+.config-auth .botao-config {
+  color: var(--texto-2);
+  background: var(--folha);
+  border-color: var(--regua-2);
+}
+
+.config-auth .botao-config:hover,
+.config-auth .botao-config[aria-expanded='true'] {
+  color: var(--texto);
+  background: var(--folha-2);
+  border-color: var(--regua-hover);
+}
+
+.config-auth .botao-config:focus-visible {
+  box-shadow: var(--foco);
+}
+
+.config-auth .config-menu {
+  left: auto;
+  right: 0;
+  bottom: auto;
+  top: calc(100% + 8px);
+  transform-origin: top right;
 }
 
 .auth-cartao {
