@@ -135,15 +135,17 @@ sem receitas; `percentual` é `null` sem total; `comparacao` é `null` sem perí
 ```
 `inicio`/`fim` opcionais (mesma regra do dashboard). Pergunta 2–1500 caracteres.
 `tela` opcional (até 40 caracteres): nome da tela em que o usuário está, enviado pelo assistente flutuante para a IA considerar o contexto.
+`historico` opcional: últimas falas da conversa, `[{ "papel": "usuario" | "assistente", "texto": "..." }]` (no máximo 6 são usadas, cada uma até 1500 caracteres), para perguntas de continuação.
 
 Resposta `200`:
 ```json
 { "success": true, "data": { "resposta": "Sua maior despesa no período é Fornecedores...", "fonte": "ia", "modelo": "gemini-3.6-flash", "periodo": { "inicio": "...", "fim": "...", "descricao": "..." }, "resumo": { "receitas": 31257.6, "despesas": 31392, "resultado": -134.4, "margem": -0.43, "situacao": "prejuizo", "quantidadeMovimentacoes": 35 } } }
 ```
 Sem movimentações no período a resposta vem com `fonte: "sistema"` (texto fixo,
-sem chamar a IA). IA não configurada → `503`; provedor com erro → `502`;
-chave recusada, limite do provedor, timeout ou rede → `503`, sempre com
-mensagem amigável.
+sem chamar a IA). O backend repete tentativas e usa os modelos reserva antes de
+devolver erro: IA não configurada → `503`; provedor com erro → `502`;
+chave recusada, modelo inexistente, limite do provedor, timeout ou rede →
+`503`, sempre com mensagem amigável. `modelo` informa qual modelo respondeu.
 
 ## Utilidade
 

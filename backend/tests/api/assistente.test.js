@@ -35,6 +35,7 @@ beforeEach(() => {
   dbFalso.limpar();
   env.AI_API_KEY = 'chave-de-teste';
   env.AI_MODEL = 'modelo-de-teste';
+  env.AI_MODEL_FALLBACK = [];
   env.AI_BASE_URL = 'https://ia.exemplo/v1';
 });
 
@@ -107,20 +108,106 @@ describe('POST /api/assistente/perguntar', () => {
     expect(corpo.messages[1].content).toMatch(/TELA EM QUE O USUÁRIO ESTÁ AGORA: Movimentações\./);
   });
 
-  test('provedor de IA fora do ar → 502 amigável', async () => {
+  test('provedor de IA fora do ar → tenta de novo e, persistindo, 502 amigável', async () => {
     simularBanco(5);
     simularIa(async () => ({ ok: false, status: 500, text: async () => 'erro interno do provedor' }));
     const resposta = await autenticado(request(app).post('/api/assistente/perguntar')).send({ pergunta: 'Como aumentar meu lucro?' });
     expect(resposta.status).toBe(502);
     expect(resposta.body.error.message).toMatch(/não respondeu corretamente/);
+    expect(global.fetch).toHaveBeenCalledTimes(env.AI_MAX_TENTATIVAS);
   });
 
-  test('chave recusada → 503; falha de rede → 503', async () => {
+  test('falha transitória (503) seguida de sucesso → responde normalmente', async () => {
+    simularBanco(5);
+    let chamadas = 0;
+    simularIa(async () => {
+      chamadas++;
+      if (chamadas === 1) return { ok: false, status: 503, headers: { get: () => '0' }, text: async () => 'model overloaded' };
+      return { ok: true, status: 200, json: async () => ({ model: 'modelo-de-teste', choices: [{ message: { content: 'Deu certo na segunda.' } }] }) };
+    });
+    const resposta = await autenticado(request(app).post('/api/assistente/perguntar')).send({ pergunta: 'Como está meu mês?' });
+    expect(resposta.status).toBe(200);
+    expect(resposta.body.data.resposta).toBe('Deu certo na segunda.');
+    expect(global.fetch).toHaveBeenCalledTimes(2);
+  });
+
+  test('limite do provedor (429) no modelo principal → usa o modelo reserva', async () => {
+    simularBanco(5);
+    env.AI_MODEL_FALLBACK = ['modelo-reserva'];
+    simularIa(async (url, opcoes) => {
+      const corpo = JSON.parse(opcoes.body);
+      if (corpo.model === 'modelo-de-teste') return { ok: false, status: 429, headers: { get: () => null }, text: async () => 'quota exceeded' };
+      return { ok: true, status: 200, json: async () => ({ model: 'modelo-reserva', choices: [{ message: { content: 'Resposta do reserva.' } }] }) };
+    });
+    const resposta = await autenticado(request(app).post('/api/assistente/perguntar')).send({ pergunta: 'Onde estou gastando mais?' });
+    env.AI_MODEL_FALLBACK = [];
+    expect(resposta.status).toBe(200);
+    expect(resposta.body.data).toMatchObject({ resposta: 'Resposta do reserva.', modelo: 'modelo-reserva' });
+    expect(global.fetch).toHaveBeenCalledTimes(env.AI_MAX_TENTATIVAS + 1);
+  });
+
+  test('modelo inexistente (404) → não insiste, 503 explicando a configuração', async () => {
+    simularBanco(5);
+    simularIa(async () => ({ ok: false, status: 404, headers: { get: () => null }, text: async () => 'model not found' }));
+    const resposta = await autenticado(request(app).post('/api/assistente/perguntar')).send({ pergunta: 'Como está meu mês?' });
+    expect(resposta.status).toBe(503);
+    expect(resposta.body.error.message).toMatch(/modelo de IA configurado não foi encontrado/);
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+  });
+
+  test('falas anteriores vão para a IA como histórico, antes da pergunta atual', async () => {
+    simularBanco(5);
+    simularIa(async () => ({ ok: true, status: 200, json: async () => ({ choices: [{ message: { content: 'ok' } }] }) }));
+    const resposta = await autenticado(request(app).post('/api/assistente/perguntar')).send({
+      pergunta: 'E como reduzo isso?',
+      historico: [
+        { papel: 'usuario', texto: 'Qual é minha maior despesa?' },
+        { papel: 'assistente', texto: 'Fornecedores.' },
+        { papel: 'erro', texto: 'ignorado' },
+        { papel: 'usuario', texto: 42 },
+      ],
+    });
+    expect(resposta.status).toBe(200);
+    const corpo = JSON.parse(global.fetch.mock.calls[0][1].body);
+    expect(corpo.messages.map((m) => m.role)).toEqual(['system', 'user', 'assistant', 'user']);
+    expect(corpo.messages[1].content).toBe('Qual é minha maior despesa?');
+    expect(corpo.messages[2].content).toBe('Fornecedores.');
+    expect(corpo.messages[3].content).toMatch(/PERGUNTA: E como reduzo isso\?/);
+    expect(corpo.max_tokens).toBeUndefined();
+    expect(corpo.reasoning_effort).toBeUndefined();
+  });
+
+  test('no Gemini pede raciocínio baixo e, se o provedor recusar o parâmetro, repete sem ele', async () => {
+    simularBanco(5);
+    env.AI_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/openai';
+    simularIa(async (url, opcoes) => {
+      const corpo = JSON.parse(opcoes.body);
+      if (corpo.reasoning_effort) return { ok: false, status: 400, headers: { get: () => null }, text: async () => 'unknown parameter' };
+      return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: 'Sem o parâmetro deu certo.' } }] }) };
+    });
+    const resposta = await autenticado(request(app).post('/api/assistente/perguntar')).send({ pergunta: 'Como está meu mês?' });
+    expect(resposta.status).toBe(200);
+    expect(resposta.body.data.resposta).toBe('Sem o parâmetro deu certo.');
+    expect(global.fetch).toHaveBeenCalledTimes(2);
+    expect(JSON.parse(global.fetch.mock.calls[0][1].body).reasoning_effort).toBe('low');
+    expect(JSON.parse(global.fetch.mock.calls[1][1].body).reasoning_effort).toBeUndefined();
+  });
+
+  test('conteúdo em partes (lista) é aceito', async () => {
+    simularBanco(5);
+    simularIa(async () => ({ ok: true, status: 200, json: async () => ({ choices: [{ message: { content: [{ type: 'text', text: 'Parte 1. ' }, { type: 'text', text: 'Parte 2.' }] } }] }) }));
+    const resposta = await autenticado(request(app).post('/api/assistente/perguntar')).send({ pergunta: 'Como está meu mês?' });
+    expect(resposta.status).toBe(200);
+    expect(resposta.body.data.resposta).toBe('Parte 1. Parte 2.');
+  });
+
+  test('chave recusada → 503 sem insistir; falha de rede → 503', async () => {
     simularBanco(5);
     simularIa(async () => ({ ok: false, status: 401, text: async () => 'unauthorized' }));
     const recusada = await autenticado(request(app).post('/api/assistente/perguntar')).send({ pergunta: 'Onde estou gastando mais?' });
     expect(recusada.status).toBe(503);
     expect(recusada.body.error.message).toMatch(/chave da API de IA foi recusada/);
+    expect(global.fetch).toHaveBeenCalledTimes(1);
 
     dbFalso.limpar();
     simularBanco(5);

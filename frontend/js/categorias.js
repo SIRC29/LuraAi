@@ -36,7 +36,7 @@
           <td class="numero">${c.quantidade_movimentacoes}</td>
           <td class="acoes">
             <button type="button" class="botao-link botao-pequeno" data-editar="${c.id}">Editar</button>
-            <button type="button" class="botao-link botao-pequeno" style="color:var(--cor-despesa)" data-excluir="${c.id}"
+            <button type="button" class="botao-perigo botao-pequeno" data-excluir="${c.id}"
               ${emUso ? 'disabled title="Categoria em uso: mova ou exclua as movimentações antes"' : ''}>Excluir</button>
           </td>
         </tr>`;

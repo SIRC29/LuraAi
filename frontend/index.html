@@ -3,8 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%230f5132%27/%3E%3Ctext x=%2716%27 y=%2722%27 font-family=%27Arial%27 font-weight=%27700%27 font-size=%2718%27 fill=%27%2386efac%27 text-anchor=%27middle%27%3EL%3C/text%3E%3C/svg%3E">
+  <meta name="theme-color" content="#0b2e21">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%230b2e21%27/%3E%3Ctext x=%2716%27 y=%2722%27 font-family=%27Arial%27 font-weight=%27700%27 font-size=%2718%27 fill=%27%237fe0a8%27 text-anchor=%27middle%27%3EL%3C/text%3E%3C/svg%3E">
   <title>Dashboard | LucrAI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/componentes.css">
   <link rel="stylesheet" href="css/dashboard.css">
@@ -12,33 +16,34 @@
   <script src="js/api.js" defer></script>
   <script src="js/ui.js" defer></script>
   <script src="js/auth.js" defer></script>
+  <script src="js/chat.js" defer></script>
   <script src="js/assistente-flutuante.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.0/chart.umd.min.js" defer></script>
   <script src="js/graficos.js" defer></script>
   <script src="js/dashboard.js" defer></script>
 </head>
-<body data-privada="true" data-pagina="dashboard">
-  <header class="topo" data-cabecalho>
-    <a class="marca" href="index.html">Lucr<span>AI</span></a>
-    <nav class="nav" aria-label="Navegação principal">
-      <a href="index.html" data-pagina="dashboard">Dashboard</a>
-      <a href="movimentacoes.html" data-pagina="movimentacoes">Movimentações</a>
-      <a href="categorias.html" data-pagina="categorias">Categorias</a>
-      <a href="assistente.html" data-pagina="assistente">Assistente IA</a>
+<body class="app" data-privada="true" data-pagina="dashboard">
+  <aside class="capa" data-cabecalho>
+    <a class="marca" href="index.html"><span class="marca-simbolo" aria-hidden="true">L</span>Lucr<span>AI</span></a>
+    <nav class="abas" aria-label="Navegação principal">
+      <a class="aba" href="index.html" data-pagina="dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11"/><path d="M10 20V5"/><path d="M16 20v-7"/><path d="M2 20h20"/></svg><span>Dashboard</span></a>
+      <a class="aba" href="movimentacoes.html" data-pagina="movimentacoes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17V7"/><path d="m4 10 3-3 3 3"/><path d="M17 7v10"/><path d="m14 14 3 3 3-3"/></svg><span>Movimentações</span></a>
+      <a class="aba" href="categorias.html" data-pagina="categorias"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11V4h7l10 10-7 7z"/><circle cx="7.5" cy="8.5" r="1.25"/></svg><span>Categorias</span></a>
+      <a class="aba" href="assistente.html" data-pagina="assistente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 4.9 4.9 1.9-4.9 1.9L12 16.6l-1.9-4.9-4.9-1.9 4.9-1.9z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg><span>Assistente IA</span></a>
     </nav>
-    <div class="usuario">
-      <span data-usuario-nome>…</span>
-      <button type="button" data-sair>Sair</button>
+    <div class="capa-rodape">
+      <div class="usuario-info"><span class="usuario-avatar" aria-hidden="true" data-usuario-inicial>·</span><span data-usuario-nome>…</span></div>
+      <button type="button" class="botao-sair" data-sair title="Sair"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H5v16h4"/><path d="m14 8 4 4-4 4"/><path d="M18 12H9"/></svg><span>Sair</span></button>
     </div>
-  </header>
+  </aside>
 
-  <main class="container">
+  <main class="pagina">
     <div class="cabecalho-pagina">
       <div>
         <h1>Visão geral</h1>
         <p class="texto-suave" id="descricao-periodo">Carregando período...</p>
       </div>
-      <div class="filtros" style="margin:0">
+      <div class="filtros filtros-compactos">
         <div class="campo">
           <label for="periodo">Período</label>
           <select id="periodo">
@@ -50,7 +55,7 @@
             <option value="personalizado">Personalizado</option>
           </select>
         </div>
-        <div id="periodo-personalizado" class="filtros" style="margin:0" hidden>
+        <div id="periodo-personalizado" class="filtros filtros-compactos" hidden>
           <div class="campo"><label for="inicio">De</label><input type="date" id="inicio"></div>
           <div class="campo"><label for="fim">Até</label><input type="date" id="fim"></div>
           <button type="button" id="aplicar-periodo">Aplicar</button>
@@ -60,18 +65,25 @@
 
     <div id="mensagem" class="mensagem" role="alert"></div>
 
-    <!-- Indicadores principais -->
-    <section class="indicadores" aria-label="Indicadores financeiros">
-      <div class="indicador receitas"><span>Receitas</span><strong id="receitas">—</strong><small id="receitas-legenda"></small></div>
-      <div class="indicador despesas"><span>Despesas</span><strong id="despesas">—</strong><small id="despesas-legenda"></small></div>
-      <div class="indicador resultado" id="cartao-resultado"><span>Resultado</span><strong id="resultado">—</strong><small id="resultado-legenda"></small></div>
-      <div class="indicador margem"><span>Margem de lucro</span><strong id="margem">—</strong><small id="margem-legenda"></small></div>
+    <!-- Demonstrativo do período: receitas − despesas = resultado -->
+    <section class="demonstrativo" aria-label="Demonstrativo do período">
+      <div class="demo-linha receitas"><span>Receitas</span><strong id="receitas">—</strong><small id="receitas-legenda"></small></div>
+      <div class="demo-op" aria-hidden="true">−</div>
+      <div class="demo-linha despesas"><span>Despesas</span><strong id="despesas">—</strong><small id="despesas-legenda"></small></div>
+      <div class="demo-op" aria-hidden="true">=</div>
+      <div class="demo-linha resultado" id="cartao-resultado"><span>Resultado</span><strong id="resultado">—</strong><small id="resultado-legenda"></small></div>
+      <div class="demo-margem">
+        <span>Margem</span>
+        <strong id="margem">—</strong>
+        <div class="regua-margem" id="margem-regua" aria-hidden="true"><i id="margem-barra"></i></div>
+        <small id="margem-legenda"></small>
+      </div>
     </section>
 
     <!-- Análise financeira -->
     <section class="painel" style="margin-top:18px">
       <h2>Análise financeira</h2>
-      <ul id="insights" class="insights"><li class="insight">Carregando análise...</li></ul>
+      <ul id="insights" class="insights"><li class="insight"><span class="rotulo">Análise</span>Carregando análise...</li></ul>
     </section>
 
     <!-- Gráficos -->
@@ -84,7 +96,7 @@
         <div id="vazio-categorias" class="vazio" hidden><strong>Sem despesas no período</strong>O gráfico aparece quando houver despesas cadastradas.</div>
       </section>
       <section class="painel">
-        <h2>Receitas x despesas por mês</h2>
+        <h2>Receitas e despesas por mês</h2>
         <div class="grafico-wrap">
           <canvas id="grafico-historico" aria-label="Gráfico de receitas e despesas por mês"></canvas>
         </div>
@@ -92,13 +104,13 @@
       </section>
     </div>
 
-    <div class="duas-colunas">
+    <div class="duas-colunas duas-colunas-tabelas">
       <!-- Participação por categoria -->
       <section class="painel">
         <h2>Onde o dinheiro está indo</h2>
         <div class="tabela-wrap">
           <table>
-            <thead><tr><th>Categoria</th><th class="numero">Total</th><th class="numero">% das despesas</th><th style="width:30%">Participação</th></tr></thead>
+            <thead><tr><th>Categoria</th><th class="numero">Total</th><th class="numero" title="Percentual das despesas">%</th><th style="width:30%">Participação</th></tr></thead>
             <tbody id="tabela-categorias"><tr><td colspan="4">Carregando...</td></tr></tbody>
           </table>
         </div>
@@ -108,17 +120,17 @@
       <section class="painel" id="painel-comparacao" hidden>
         <h2>Comparação com o período anterior</h2>
         <p class="texto-suave texto-pequeno" id="descricao-comparacao"></p>
-        <div class="grafico-wrap" style="height:200px"><canvas id="grafico-comparacao" aria-label="Comparação entre períodos"></canvas></div>
+        <div class="grafico-wrap compacto" style="margin-top:12px"><canvas id="grafico-comparacao" aria-label="Comparação entre períodos"></canvas></div>
         <ul id="lista-comparacao" class="comparacao-lista" style="margin-top:12px"></ul>
-        <ul id="categorias-alta" class="comparacao-lista" style="margin-top:12px"></ul>
+        <ul id="categorias-alta" class="comparacao-lista"></ul>
       </section>
     </div>
 
     <!-- Movimentações recentes -->
     <section class="painel" style="margin-top:18px">
-      <div class="cabecalho-pagina" style="margin-bottom:10px">
-        <h2 style="margin:0">Movimentações recentes</h2>
-        <a href="movimentacoes.html" class="texto-pequeno">Ver todas →</a>
+      <div class="painel-cabecalho">
+        <h2>Movimentações recentes</h2>
+        <a href="movimentacoes.html" class="texto-pequeno">Ver todas</a>
       </div>
       <div class="tabela-wrap">
         <table>
@@ -127,8 +139,8 @@
         </table>
       </div>
     </section>
-  </main>
 
-  <footer class="rodape">LucrAI · Assistente Inteligente para Gestão Financeira</footer>
+    <footer class="rodape">LucrAI · Assistente Inteligente para Gestão Financeira</footer>
+  </main>
 </body>
 </html>

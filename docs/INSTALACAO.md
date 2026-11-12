@@ -74,7 +74,12 @@ Edite `backend/.env`:
 | `AI_API_KEY` | não | Chave do provedor de IA. Vazia = assistente desligado (resto funciona) |
 | `AI_BASE_URL` | não | Endpoint no padrão OpenAI (padrão `https://api.openai.com/v1`) |
 | `AI_MODEL` | não | Nome do modelo (ex.: `gpt-4o-mini`, `gemini-3.6-flash`, `llama-3.3-70b-versatile`) |
-| `AI_TIMEOUT_MS` | não | Tempo máximo da chamada à IA (padrão 30000) |
+| `AI_MODEL_FALLBACK` | não | Modelos reserva do mesmo provedor, separados por vírgula, usados quando o principal falha (limite diário, sobrecarga). Ex.: `gemini-3.5-flash-lite,gemini-2.5-flash-lite` |
+| `AI_TIMEOUT_MS` | não | Tempo máximo de uma chamada à IA (padrão 40000) |
+| `AI_BUDGET_MS` | não | Tempo total de uma pergunta somando tentativas e reservas (padrão 55000; a função da Vercel tem 60 s) |
+| `AI_MAX_TENTATIVAS` | não | Tentativas por modelo antes de passar ao reserva (padrão 3) |
+| `AI_REASONING_EFFORT` | não | `low`/`medium`/`high`/`off` para modelos pensantes. Vazio = `low` no Gemini, nada nos demais |
+| `AI_MAX_TOKENS` | não | Limite de tokens da resposta; `0` (padrão) não limita |
 
 ### Provedores de IA testados pela compatibilidade de API
 
@@ -161,7 +166,8 @@ na raiz (workspace que instala as dependências do backend).
    | `DATABASE_URL` | URI do Transaction pooler (porta 6543) |
    | `JWT_SECRET` | segredo aleatório de 64 caracteres (diferente do local) |
    | `AI_API_KEY`, `AI_MODEL`, `AI_BASE_URL` | se quiser o assistente |
-   | `AI_TIMEOUT_MS` | opcional; `vercel.json` limita a função a 60 s |
+   | `AI_MODEL_FALLBACK` | recomendado no plano gratuito: modelos reserva para quando a cota diária do principal acabar |
+   | `AI_TIMEOUT_MS`, `AI_BUDGET_MS` | opcionais; `vercel.json` limita a função a 60 s |
    | `DB_POOL_MAX` | opcional (padrão 2 na Vercel) |
 
    Não defina `PORT`, `SERVIR_FRONTEND` nem `FRONTEND_ORIGIN`: na Vercel a
@@ -184,6 +190,7 @@ na raiz (workspace que instala as dependências do backend).
 | Sintoma | Solução |
 |---|---|
 | `Banco de dados indisponível` nos logs com `ETIMEDOUT` | Use a URI do **Transaction pooler** (6543), não a Direct connection |
-| Função estoura o tempo em perguntas à IA | Reduza `AI_TIMEOUT_MS` ou aumente `maxDuration` no `vercel.json` (limite do plano) |
+| Função estoura o tempo em perguntas à IA | Reduza `AI_BUDGET_MS`/`AI_TIMEOUT_MS` ou aumente `maxDuration` no `vercel.json` (limite do plano) |
+| Assistente responde "limite diário gratuito ... atingido" | A cota do dia do modelo acabou no provedor. Defina `AI_MODEL_FALLBACK` com modelos reserva (os "lite" têm cota maior) ou troque de plano |
 | Erro de build no `bcrypt` | Troque por `bcryptjs` (mesma API: `npm i bcryptjs` e `require('bcryptjs')` em `authService.js`) |
 | `Origem não autorizada pelo CORS` | A página foi aberta por outro domínio (ex.: domínio customizado + preview); inclua-o em `FRONTEND_ORIGIN` |

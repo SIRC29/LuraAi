@@ -1,41 +1,177 @@
 /* =============================================================================
    LucrAI — telas de acesso (login.html e cadastro.html)
+   A capa do fichário ocupa a metade esquerda, com um demonstrativo ilustrativo
+   (valores fictícios, identificados como exemplo); o formulário é a folha.
    ============================================================================= */
 
-.auth-fundo {
+.auth {
   min-height: 100vh;
   min-height: 100dvh;
   display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.auth-capa {
+  background: var(--tinta);
+  color: var(--tinta-texto);
+  padding: 40px 56px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 40px;
+  position: relative;
+  overflow: hidden;
+}
+
+.auth-capa .marca {
+  margin: 0;
+  padding: 0;
+  align-self: flex-start;
+}
+
+.auth-capa h2 {
+  color: #fff;
+  font-size: clamp(1.6rem, 2.4vw, 2.1rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  margin: 0 0 14px;
+  max-width: 22ch;
+}
+
+.auth-capa p {
+  color: var(--tinta-texto-suave);
+  max-width: 44ch;
+  font-size: 1rem;
+}
+
+/* Demonstrativo ilustrativo: uma folha do relatório vista de relance */
+.auth-exemplo {
+  background: var(--folha);
+  color: var(--texto);
+  border-radius: var(--raio-g);
+  padding: 20px 22px 18px;
+  max-width: 440px;
+  width: 100%;
+  font-variant-numeric: tabular-nums lining-nums;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.auth-exemplo-titulo {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--regua-2);
+  margin-bottom: 4px;
+}
+
+.auth-exemplo-titulo strong {
+  font-size: 0.95rem;
+}
+
+.auth-exemplo-titulo small {
+  color: var(--texto-3);
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+}
+
+.auth-exemplo dl {
+  margin: 0;
+}
+
+.auth-exemplo-linha {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--regua);
+  font-size: 0.93rem;
+}
+
+.auth-exemplo-linha dt {
+  color: var(--texto-2);
+}
+
+.auth-exemplo-linha dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.auth-exemplo-linha.receita dd {
+  color: var(--receita-texto);
+}
+
+.auth-exemplo-linha.despesa dd {
+  color: var(--despesa-texto);
+}
+
+.auth-exemplo-linha.total {
+  border-bottom: 3px double var(--regua-forte);
+  font-size: 1rem;
+}
+
+.auth-exemplo-linha.total dt,
+.auth-exemplo-linha.total dd {
+  font-weight: 700;
+  color: var(--texto);
+}
+
+.auth-exemplo-nota {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  align-items: start;
+  margin-top: 12px;
+  font-size: 0.86rem;
+  color: var(--texto-2);
+}
+
+.auth-exemplo-nota .rotulo {
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: var(--alerta-fundo);
+  color: var(--alerta-texto);
+  margin-top: 2px;
+}
+
+.auth-capa-rodape {
+  color: var(--tinta-texto-suave);
+  font-size: 0.8rem;
+}
+
+.auth-folha {
+  display: grid;
   place-items: center;
-  padding: 24px 16px;
-  background: linear-gradient(145deg, #0f5132 0%, #15803d 55%, #22a35a 100%);
+  padding: 40px 24px;
+  background: var(--mesa);
 }
 
 .auth-cartao {
-  background: #fff;
-  width: min(440px, 100%);
-  padding: 36px 32px 28px;
-  border-radius: 18px;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
-}
-
-.auth-cartao .marca {
-  color: var(--cor-primaria-escura);
-  font-size: 1.7rem;
-  display: inline-block;
-  margin-bottom: 12px;
-}
-
-.auth-cartao .marca span {
-  color: var(--cor-primaria);
+  background: var(--folha);
+  width: min(420px, 100%);
+  padding: 36px 36px 30px;
+  border-radius: var(--raio-g);
+  border: 1px solid var(--regua);
 }
 
 .auth-cartao h1 {
-  font-size: 1.4rem;
+  font-size: 1.45rem;
+}
+
+.auth-cartao .texto-suave {
+  margin-top: 6px;
 }
 
 .auth-cartao form {
-  margin-top: 22px;
+  margin-top: 26px;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -44,22 +180,57 @@
 .auth-cartao button[type='submit'] {
   width: 100%;
   padding: 12px;
-  margin-top: 4px;
+  margin-top: 6px;
+  font-size: 1rem;
 }
 
 .auth-rodape {
   margin: 22px 0 0;
   text-align: center;
-  color: var(--cor-texto-suave);
+  color: var(--texto-2);
+  font-size: 0.92rem;
 }
 
 .auth-dica {
   font-size: 0.8rem;
-  color: var(--cor-texto-suave);
+  color: var(--texto-3);
 }
 
-@media (max-width: 480px) {
+.auth-marca-mobile {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .auth {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  .auth-capa {
+    padding: 22px 20px 26px;
+    gap: 22px;
+  }
+
+  .auth-capa h2 {
+    font-size: 1.4rem;
+    margin-bottom: 8px;
+  }
+
+  .auth-capa p {
+    font-size: 0.93rem;
+  }
+
+  .auth-exemplo,
+  .auth-capa-rodape {
+    display: none;
+  }
+
+  .auth-folha {
+    padding: 24px 16px 40px;
+    align-items: start;
+  }
+
   .auth-cartao {
-    padding: 28px 20px 22px;
+    padding: 28px 22px 24px;
   }
 }

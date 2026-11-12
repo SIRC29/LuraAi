@@ -3,33 +3,38 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%230f5132%27/%3E%3Ctext x=%2716%27 y=%2722%27 font-family=%27Arial%27 font-weight=%27700%27 font-size=%2718%27 fill=%27%2386efac%27 text-anchor=%27middle%27%3EL%3C/text%3E%3C/svg%3E">
+  <meta name="theme-color" content="#0b2e21">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%230b2e21%27/%3E%3Ctext x=%2716%27 y=%2722%27 font-family=%27Arial%27 font-weight=%27700%27 font-size=%2718%27 fill=%27%237fe0a8%27 text-anchor=%27middle%27%3EL%3C/text%3E%3C/svg%3E">
   <title>Movimentações | LucrAI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/componentes.css">
   <script src="js/config.js"></script>
   <script src="js/api.js" defer></script>
   <script src="js/ui.js" defer></script>
   <script src="js/auth.js" defer></script>
+  <script src="js/chat.js" defer></script>
   <script src="js/assistente-flutuante.js" defer></script>
   <script src="js/movimentacoes.js" defer></script>
 </head>
-<body data-privada="true" data-pagina="movimentacoes">
-  <header class="topo" data-cabecalho>
-    <a class="marca" href="index.html">Lucr<span>AI</span></a>
-    <nav class="nav" aria-label="Navegação principal">
-      <a href="index.html" data-pagina="dashboard">Dashboard</a>
-      <a href="movimentacoes.html" data-pagina="movimentacoes">Movimentações</a>
-      <a href="categorias.html" data-pagina="categorias">Categorias</a>
-      <a href="assistente.html" data-pagina="assistente">Assistente IA</a>
+<body class="app" data-privada="true" data-pagina="movimentacoes">
+  <aside class="capa" data-cabecalho>
+    <a class="marca" href="index.html"><span class="marca-simbolo" aria-hidden="true">L</span>Lucr<span>AI</span></a>
+    <nav class="abas" aria-label="Navegação principal">
+      <a class="aba" href="index.html" data-pagina="dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11"/><path d="M10 20V5"/><path d="M16 20v-7"/><path d="M2 20h20"/></svg><span>Dashboard</span></a>
+      <a class="aba" href="movimentacoes.html" data-pagina="movimentacoes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17V7"/><path d="m4 10 3-3 3 3"/><path d="M17 7v10"/><path d="m14 14 3 3 3-3"/></svg><span>Movimentações</span></a>
+      <a class="aba" href="categorias.html" data-pagina="categorias"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11V4h7l10 10-7 7z"/><circle cx="7.5" cy="8.5" r="1.25"/></svg><span>Categorias</span></a>
+      <a class="aba" href="assistente.html" data-pagina="assistente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 4.9 4.9 1.9-4.9 1.9L12 16.6l-1.9-4.9-4.9-1.9 4.9-1.9z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg><span>Assistente IA</span></a>
     </nav>
-    <div class="usuario">
-      <span data-usuario-nome>…</span>
-      <button type="button" data-sair>Sair</button>
+    <div class="capa-rodape">
+      <div class="usuario-info"><span class="usuario-avatar" aria-hidden="true" data-usuario-inicial>·</span><span data-usuario-nome>…</span></div>
+      <button type="button" class="botao-sair" data-sair title="Sair"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H5v16h4"/><path d="m14 8 4 4-4 4"/><path d="M18 12H9"/></svg><span>Sair</span></button>
     </div>
-  </header>
+  </aside>
 
-  <main class="container">
+  <main class="pagina">
     <div class="cabecalho-pagina">
       <div>
         <h1>Movimentações</h1>
@@ -55,7 +60,7 @@
             <label for="categoria_id">Categoria</label>
             <select id="categoria_id" name="categoria_id" required><option value="">Carregando...</option></select>
           </div>
-          <div class="campo" style="grid-column: span 2">
+          <div class="campo" style="grid-column: 1 / -1">
             <label for="descricao">Descrição</label>
             <input id="descricao" name="descricao" maxlength="240" placeholder="Ex.: Conta de luz de outubro" required>
           </div>
@@ -96,7 +101,7 @@
         <button type="button" id="filtrar">Filtrar</button>
         <button type="button" id="limpar-filtros" class="botao-secundario">Limpar</button>
       </div>
-      <p class="texto-suave texto-pequeno" id="resumo-lista"></p>
+      <p class="texto-suave texto-pequeno tabular" id="resumo-lista"></p>
       <div class="tabela-wrap">
         <table>
           <thead>
@@ -106,8 +111,8 @@
         </table>
       </div>
     </section>
-  </main>
 
-  <footer class="rodape">LucrAI · Assistente Inteligente para Gestão Financeira</footer>
+    <footer class="rodape">LucrAI · Assistente Inteligente para Gestão Financeira</footer>
+  </main>
 </body>
 </html>

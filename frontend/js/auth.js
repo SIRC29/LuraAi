@@ -29,11 +29,19 @@
 
     const usuario = api.usuarioLogado();
     const nome = cabecalho.querySelector('[data-usuario-nome]');
-    if (nome) nome.textContent = usuario && usuario.nome ? usuario.nome : 'Usuário';
+    const inicial = cabecalho.querySelector('[data-usuario-inicial]');
+    const mostrarNome = (texto) => {
+      if (nome) nome.textContent = texto;
+      if (inicial) inicial.textContent = String(texto || 'U').trim().charAt(0) || 'U';
+    };
+    mostrarNome(usuario && usuario.nome ? usuario.nome : 'Usuário');
 
     const paginaAtual = document.body.dataset.pagina;
-    cabecalho.querySelectorAll('.nav a').forEach((link) => {
-      link.classList.toggle('ativo', link.dataset.pagina === paginaAtual);
+    cabecalho.querySelectorAll('a[data-pagina]').forEach((link) => {
+      const ativo = link.dataset.pagina === paginaAtual;
+      link.classList.toggle('ativo', ativo);
+      if (ativo) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
     });
 
     cabecalho.querySelectorAll('[data-sair]').forEach((botao) => botao.addEventListener('click', sair));
@@ -44,7 +52,7 @@
       .then((dados) => {
         if (dados && dados.usuario) {
           api.salvarSessao(api.obterToken(), dados.usuario);
-          if (nome) nome.textContent = dados.usuario.nome;
+          mostrarNome(dados.usuario.nome);
         }
       })
       .catch(() => {});

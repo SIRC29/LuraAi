@@ -9,6 +9,7 @@ const REGEX_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const REGEX_DATA = /^\d{4}-\d{2}-\d{2}$/;
 const TIPOS = ['receita', 'despesa'];
 const VALOR_MAXIMO = 999999999999.99; // limite do NUMERIC(14,2)
+const PAPEIS_HISTORICO = ['usuario', 'assistente'];
 
 function ehTexto(valor) {
   return typeof valor === 'string';
@@ -154,11 +155,21 @@ function validarPergunta(corpo = {}) {
   // Tela em que o usuário está (opcional; vem do assistente flutuante).
   const tela = textoLimpo(corpo.tela).slice(0, 40) || null;
 
+  // Últimas falas da conversa (opcional): permitem perguntas de continuação
+  // ("e como reduzo isso?"). Só os papéis conhecidos, no máximo 6 falas,
+  // cada uma limitada a 1500 caracteres. Qualquer coisa fora disso é ignorada.
+  const historico = Array.isArray(corpo.historico)
+    ? corpo.historico
+        .filter((fala) => fala && PAPEIS_HISTORICO.includes(fala.papel) && ehTexto(fala.texto) && fala.texto.trim())
+        .slice(-6)
+        .map((fala) => ({ papel: fala.papel, texto: fala.texto.trim().slice(0, 1500) }))
+    : [];
+
   if (pergunta.length < 2) erros.push('Digite uma pergunta.');
   if (pergunta.length > 1500) erros.push('A pergunta deve ter no máximo 1500 caracteres.');
   erros.push(...periodo.erros);
 
-  return { erros, dados: { pergunta, tela, ...periodo.dados } };
+  return { erros, dados: { pergunta, tela, historico, ...periodo.dados } };
 }
 
 module.exports = {

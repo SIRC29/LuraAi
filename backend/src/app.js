@@ -18,17 +18,19 @@ const app = express();
 // sem isso o rate limit contaria todo mundo como o mesmo IP (o do proxy).
 if (env.SERVERLESS) app.set('trust proxy', 1);
 
-// Cabeçalhos de segurança. A CSP permite scripts próprios + Chart.js do cdnjs.
+// Cabeçalhos de segurança. A CSP permite scripts próprios + Chart.js do cdnjs,
+// e a fonte Hanken Grotesk do Google Fonts (CSS em fonts.googleapis.com,
+// arquivos em fonts.gstatic.com).
 app.use(
   helmet({
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"],
         scriptSrc: ["'self'", 'https://cdnjs.cloudflare.com'],
-        styleSrc: ["'self'", "'unsafe-inline'"],
+        styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
         imgSrc: ["'self'", 'data:'],
         connectSrc: ["'self'"],
-        fontSrc: ["'self'"],
+        fontSrc: ["'self'", 'https://fonts.gstatic.com'],
         objectSrc: ["'none'"],
         frameAncestors: ["'none'"],
       },

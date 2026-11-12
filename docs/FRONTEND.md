@@ -25,8 +25,9 @@ link ativo, botão Sair).
 | `js/config.js` | `API_URL` (detecta se a página é servida pelo backend ou por Live Server/http-server) e nomes das chaves do localStorage. Sem segredos. |
 | `js/api.js` | `api.get/post/put/del`: monta URL e query, envia o Bearer, interpreta `{ success, data, error }`, lança `Error` com `message`, `status` e `detalhes`; 401 em rota privada → limpa a sessão e volta ao login |
 | `js/ui.js` | formatação (moeda, percentual, data, mês), `escapeHtml` (toda string da API passa por aqui antes de virar HTML), mensagens, estados vazio/carregando, `intervaloPeriodo`, `botaoCarregando` |
-| `js/auth.js` | login, cadastro, logout, proteção das páginas, cabeçalho, botão mostrar/ocultar senha (`[data-alternar-senha]`) |
-| `js/assistente-flutuante.js` | botão fixo no canto inferior direito das telas internas que abre um mini chat com a IA; mesma conversa da tela Assistente (sessionStorage), envia a tela atual (`tela`) ao backend; fica aberto ao trocar de página; não é carregado em `assistente.html` |
+| `js/auth.js` | login, cadastro, logout, proteção das páginas, capa/abas (nome, inicial do avatar, aba ativa), botão mostrar/ocultar senha (`[data-alternar-senha]`) |
+| `js/chat.js` | `chatIA.criar(...)`: lógica do chat compartilhada pela tela Assistente e pelo flutuante — conversa no sessionStorage, envio com período/tela/últimas falas, indicador "digitando", formatação segura da resposta (parágrafos, listas, negrito) e balão de erro com "Tentar novamente" |
+| `js/assistente-flutuante.js` | botão fixo no canto inferior direito das telas internas que abre um mini chat com a IA (via `chat.js`); mesma conversa da tela Assistente, envia a tela atual (`tela`) ao backend; fica aberto ao trocar de página; não é carregado em `assistente.html` |
 | `js/graficos.js` | Chart.js: `categorias` (rosca), `historico` (barras), `comparacao` (barras horizontais); destrói e redesenha ao mudar o período |
 | `js/dashboard.js`, `movimentacoes.js`, `categorias.js`, `assistente.js` | lógica de cada tela |
 
@@ -34,15 +35,16 @@ link ativo, botão Sair).
 
 | Arquivo | Conteúdo |
 |---|---|
-| `css/style.css` | variáveis de cor, reset, cabeçalho/navegação, layout, formulários, botões, tabelas, responsivo |
-| `css/login.css` | fundo e cartão das telas de acesso |
-| `css/dashboard.css` | cartões de indicadores, gráficos, insights, barras de participação, comparação |
-| `css/componentes.css` | mensagens, badges, estados vazio/carregando, chips, chat |
+| `css/style.css` | tokens (cores, fonte, raios), capa do fichário com as abas (navegação lateral; no celular vira faixa de abas no alto), página/folhas, formulários, botões, tabelas, responsivo |
+| `css/login.css` | telas de acesso: capa com demonstrativo ilustrativo + folha do formulário |
+| `css/dashboard.css` | demonstrativo do período (receitas − despesas = resultado, margem), gráficos, análise financeira, barras de participação, comparação |
+| `css/componentes.css` | mensagens, badges, estados vazio/carregando, chips, chat, assistente flutuante |
 
-Paleta: verde (`--cor-primaria`) para receitas/positivo, vermelho para
-despesas/negativo, âmbar para alertas. Fonte do sistema (sem download).
-Responsivo em 860 px (uma coluna) e 600 px (celular: cartões 2×2, navegação em
-linha própria, formulário de chat empilhado).
+Conceito visual ("a pasta do contador") e tokens estão em `DESIGN.md` na raiz.
+Verde = receita/positivo, vermelho = despesa/negativo, âmbar = alerta.
+Fonte Hanken Grotesk (Google Fonts, liberada na CSP do backend), com numerais
+tabulares nos valores. Responsivo em 860 px (abas no alto, uma coluna) e
+600 px (abas com ícone sobre o texto, formulários em coluna única).
 
 ## Contrato com o backend
 

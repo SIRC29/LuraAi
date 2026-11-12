@@ -1,14 +1,15 @@
 /* =============================================================================
    LucrAI — componentes reutilizáveis: mensagens, badges, estados de
-   carregamento e vazio, chat do assistente.
+   carregamento e vazio, chips, chat do assistente, assistente flutuante.
    ============================================================================= */
 
 /* Mensagens de feedback (erro/sucesso/info) */
 .mensagem {
-  margin: 0 0 14px;
-  padding: 11px 14px;
-  border-radius: 8px;
-  font-size: 0.93rem;
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border-radius: var(--raio);
+  font-size: 0.92rem;
+  border: 1px solid transparent;
 }
 
 .mensagem:empty {
@@ -16,21 +17,24 @@
 }
 
 .mensagem.erro {
-  background: var(--cor-despesa-clara);
-  color: #991b1b;
+  background: var(--despesa-fundo);
+  color: var(--despesa-texto);
+  border-color: #f3c3c0;
 }
 
 .mensagem.sucesso {
-  background: var(--cor-primaria-clara);
-  color: #166534;
+  background: var(--receita-fundo);
+  color: var(--receita-texto);
+  border-color: #bfe3cb;
 }
 
 .mensagem.info {
-  background: var(--cor-info-clara);
-  color: #075985;
+  background: var(--info-fundo);
+  color: var(--info-texto);
+  border-color: #c9d6fb;
 }
 
-/* Campo de senha com botão mostrar/ocultar ("olhinho") */
+/* Campo de senha com botão mostrar/ocultar */
 .campo-senha {
   position: relative;
 }
@@ -42,79 +46,89 @@
 .alternar-senha {
   position: absolute;
   top: 50%;
-  right: 6px;
+  right: 5px;
   transform: translateY(-50%);
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   padding: 0;
-  border-radius: 6px;
   background: transparent;
-  color: var(--cor-texto-suave);
-  display: grid;
-  place-items: center;
+  color: var(--texto-3);
 }
 
 .alternar-senha:hover {
-  background: #eef2f0;
-  filter: none;
-}
-
-.alternar-senha:focus-visible {
-  outline: 2px solid rgba(21, 128, 61, 0.35);
+  background: var(--folha-3);
+  color: var(--texto);
 }
 
 .alternar-senha svg {
-  width: 20px;
-  height: 20px;
+  width: 19px;
+  height: 19px;
   stroke: currentColor;
   fill: none;
-  stroke-width: 2;
+  stroke-width: 1.75;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-/* Badges de tipo */
+/* Badges de tipo: o sinal acompanha a cor, para não depender só dela */
 .badge {
-  display: inline-block;
-  padding: 3px 9px;
-  border-radius: 999px;
-  font-size: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px 2px 7px;
+  border-radius: 4px;
+  font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.05em;
+  line-height: 1.5;
+}
+
+.badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
 }
 
 .badge.receita {
-  background: var(--cor-primaria-clara);
-  color: #166534;
+  background: var(--receita-fundo);
+  color: var(--receita-texto);
 }
 
 .badge.despesa {
-  background: var(--cor-despesa-clara);
-  color: #991b1b;
+  background: var(--despesa-fundo);
+  color: var(--despesa-texto);
 }
 
 .badge.neutro {
-  background: #eef2f0;
-  color: var(--cor-texto-suave);
+  background: var(--folha-3);
+  color: var(--texto-2);
+}
+
+h2 .badge {
+  vertical-align: middle;
+  margin-right: 6px;
 }
 
 /* Estado vazio */
 .vazio {
   text-align: center;
-  padding: 28px 16px;
-  color: var(--cor-texto-suave);
+  padding: 30px 16px;
+  color: var(--texto-2);
+  font-size: 0.92rem;
 }
 
 .vazio strong {
   display: block;
-  color: var(--cor-texto);
+  color: var(--texto);
   margin-bottom: 4px;
 }
 
 /* Carregando */
 .carregando {
-  color: var(--cor-texto-suave);
+  color: var(--texto-2);
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -123,8 +137,8 @@
 .spinner {
   width: 16px;
   height: 16px;
-  border: 2px solid #cfd8d2;
-  border-top-color: var(--cor-primaria);
+  border: 2px solid var(--regua-2);
+  border-top-color: var(--acao);
   border-radius: 50%;
   animation: girar 0.8s linear infinite;
   display: inline-block;
@@ -141,64 +155,96 @@
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
-  margin-bottom: 14px;
 }
 
 .chip {
-  background: #eef4f0;
-  color: var(--cor-primaria-escura);
-  border: 1px solid #d7e3db;
-  padding: 7px 12px;
+  background: var(--folha);
+  color: var(--texto);
+  border: 1px solid var(--regua-2);
+  padding: 7px 13px;
   border-radius: 999px;
-  font-size: 0.85rem;
+  font-size: 0.86rem;
   font-weight: 500;
 }
 
 .chip:hover {
-  background: var(--cor-primaria-clara);
+  background: var(--folha-2);
+  border-color: var(--acao);
+  color: var(--acao-escura);
 }
 
-/* Chat do assistente */
+/* ------------------------------------------------------------------- chat */
+/* A conversa corre direto na folha (sem caixa dentro da caixa); só os balões
+   do assistente têm contorno. A régua acima do formulário separa as regiões. */
 .chat {
-  height: 440px;
+  height: 480px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 16px;
-  background: #f7faf8;
-  border: 1px solid var(--cor-borda);
-  border-radius: 12px;
-  margin-bottom: 14px;
+  gap: 14px;
+  padding: 6px 2px 16px;
+  margin-top: 18px;
+  border-top: 1px solid var(--regua);
   scroll-behavior: smooth;
 }
 
 .fala {
-  padding: 12px 15px;
-  border-radius: 14px;
-  max-width: 85%;
-  white-space: pre-wrap;
+  padding: 12px 16px;
+  border-radius: 12px;
+  max-width: 78%;
   line-height: 1.55;
   font-size: 0.95rem;
 }
 
+.fala p {
+  margin: 0;
+}
+
+.fala p + p,
+.fala p + ul,
+.fala p + ol,
+.fala ul + p,
+.fala ol + p {
+  margin-top: 10px;
+}
+
+.fala ul,
+.fala ol {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.fala li + li {
+  margin-top: 4px;
+}
+
+.fala strong {
+  font-weight: 600;
+}
+
 .fala.usuario {
-  background: var(--cor-primaria);
+  background: var(--tinta);
   color: #fff;
   align-self: flex-end;
   border-bottom-right-radius: 4px;
 }
 
+.fala.usuario::selection,
+.fala.usuario *::selection {
+  background: rgba(127, 224, 168, 0.4);
+}
+
 .fala.assistente {
-  background: #fff;
-  border: 1px solid var(--cor-borda);
+  background: var(--folha);
+  border: 1px solid var(--regua);
   align-self: flex-start;
   border-bottom-left-radius: 4px;
 }
 
 .fala.erro {
-  background: var(--cor-despesa-clara);
-  color: #991b1b;
+  background: var(--despesa-fundo);
+  border: 1px solid #f3c3c0;
+  color: var(--despesa-texto);
   align-self: flex-start;
 }
 
@@ -206,20 +252,43 @@
   display: block;
   margin-top: 8px;
   font-size: 0.75rem;
-  color: var(--cor-texto-suave);
-  white-space: normal;
+  color: var(--texto-3);
+}
+
+.fala-repetir {
+  margin-top: 10px;
+  background: var(--folha);
+  color: var(--despesa-texto);
+  border-color: var(--despesa);
+  padding: 6px 12px;
+  font-size: 0.85rem;
+}
+
+.fala-repetir:hover {
+  background: var(--despesa);
+  color: #fff;
+}
+
+.fala-repetir svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .digitando {
   display: inline-flex;
-  gap: 4px;
+  gap: 5px;
   padding: 14px 16px;
 }
 
 .digitando i {
   width: 7px;
   height: 7px;
-  background: #9ca3af;
+  background: var(--texto-3);
   border-radius: 50%;
   animation: pulsar 1s infinite ease-in-out;
 }
@@ -249,48 +318,66 @@
 .chat-form {
   display: flex;
   gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--regua);
 }
 
 .chat-form input {
   flex: 1;
+  padding: 11px 14px;
 }
 
-/* Assistente flutuante (botão + mini chat em todas as telas internas) */
+.chat-form button {
+  padding-inline: 18px;
+}
+
+.chat-aviso {
+  margin-top: 12px;
+  color: var(--texto-3);
+  font-size: 0.8rem;
+}
+
+/* ------------------------------------------------- assistente flutuante */
 .chat-flutuante-botao {
   position: fixed;
-  right: 20px;
-  bottom: 20px;
+  right: 22px;
+  bottom: 22px;
   z-index: 50;
-  width: 56px;
-  height: 56px;
+  width: 54px;
+  height: 54px;
   padding: 0;
   border-radius: 50%;
-  box-shadow: 0 8px 24px rgba(15, 81, 50, 0.35);
+  background: var(--tinta);
+  box-shadow: 0 10px 24px -6px rgba(11, 46, 33, 0.5);
   display: grid;
   place-items: center;
 }
 
+.chat-flutuante-botao:hover {
+  background: var(--tinta-2);
+}
+
 .chat-flutuante-botao svg,
 .chat-flutuante-fechar svg {
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   stroke: currentColor;
   fill: none;
-  stroke-width: 2;
+  stroke-width: 1.75;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 .chat-flutuante {
   position: fixed;
-  right: 20px;
+  right: 22px;
   bottom: 88px;
   z-index: 50;
-  width: min(380px, calc(100vw - 40px));
-  background: var(--cor-superficie);
-  border: 1px solid var(--cor-borda);
-  border-radius: 16px;
-  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.18);
+  width: min(400px, calc(100vw - 44px));
+  background: var(--folha);
+  border: 1px solid var(--regua-2);
+  border-radius: 14px;
+  box-shadow: 0 24px 56px -16px rgba(11, 46, 33, 0.45);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -300,8 +387,8 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 12px 12px 12px 16px;
-  background: var(--cor-primaria-escura);
+  padding: 12px 10px 12px 16px;
+  background: var(--tinta);
   color: #fff;
 }
 
@@ -317,7 +404,7 @@
 
 .chat-flutuante-cabecalho small {
   display: block;
-  color: #bbf7d0;
+  color: var(--tinta-texto-suave);
   font-size: 0.75rem;
   white-space: nowrap;
   overflow: hidden;
@@ -326,20 +413,24 @@
 
 .chat-flutuante-periodo {
   width: auto;
-  padding: 5px 8px;
+  padding: 5px 28px 5px 8px;
   font-size: 0.78rem;
-  border-color: transparent;
-  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.2);
+  background-color: var(--tinta-2);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23dcefe4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-position: right 8px center;
+  background-size: 14px;
   color: #fff;
 }
 
 .chat-flutuante-periodo option {
-  color: var(--cor-texto);
+  color: var(--texto);
+  background: var(--folha);
 }
 
 .chat-flutuante-fechar {
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   padding: 0;
   background: transparent;
   color: #fff;
@@ -347,30 +438,35 @@
   place-items: center;
 }
 
+.chat-flutuante-fechar:hover {
+  background: var(--tinta-2);
+}
+
 .chat-flutuante-fechar svg {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
 }
 
 .chat-flutuante-mensagens {
-  height: 320px;
+  height: 340px;
   border: 0;
-  border-radius: 0;
   margin: 0;
+  padding: 14px;
+  gap: 10px;
 }
 
 .chat-flutuante-mensagens .fala {
   font-size: 0.9rem;
+  max-width: 88%;
+  padding: 10px 13px;
 }
 
 .chat-flutuante-form {
   padding: 10px 12px;
-  border-top: 1px solid var(--cor-borda);
-  flex-direction: row;
 }
 
 .chat-flutuante-form input {
-  padding: 9px 11px;
+  padding: 9px 12px;
 }
 
 .chat-flutuante-form button {
@@ -385,7 +481,7 @@
 
 @media (max-width: 600px) {
   .chat {
-    height: 60vh;
+    height: 58vh;
   }
 
   .chat-flutuante {
@@ -405,10 +501,6 @@
   }
 
   .fala {
-    max-width: 95%;
-  }
-
-  .chat-form {
-    flex-direction: column;
+    max-width: 94%;
   }
 }

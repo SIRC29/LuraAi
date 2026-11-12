@@ -1,133 +1,210 @@
 /* =============================================================================
-   LucrAI — dashboard (indicadores, gráficos, análise financeira)
+   LucrAI — dashboard: demonstrativo do período, análise financeira,
+   gráficos, participação por categoria e comparação.
    ============================================================================= */
 
-.indicadores {
+/* Demonstrativo: Receitas − Despesas = Resultado, com a margem como régua.
+   É a primeira linha do relatório, lida como um DRE: o resultado leva o
+   traço duplo contábil dos totais. */
+.demonstrativo {
+  background: var(--folha);
+  border: 1px solid var(--regua);
+  border-radius: var(--raio-g);
+  padding: 22px 28px 20px;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1.1fr) minmax(0, 0.85fr);
+  align-items: start;
+  column-gap: 18px;
 }
 
-.indicador {
-  background: var(--cor-superficie);
-  border: 1px solid var(--cor-borda);
-  border-radius: var(--raio);
-  padding: 18px 20px;
-  box-shadow: var(--sombra);
+.demo-linha,
+.demo-margem {
+  min-width: 0;
 }
 
-.indicador span {
+/* Rótulo sempre numa linha só: é ele que define o eixo em que os três valores
+   e os operadores se registram. */
+.demo-linha span,
+.demo-margem span {
   display: block;
-  color: var(--cor-texto-suave);
-  font-size: 0.85rem;
+  color: var(--texto-3);
+  font-size: 0.74rem;
+  line-height: 1.5;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
 }
 
-.indicador strong {
+.demo-linha strong,
+.demo-margem strong {
   display: block;
-  font-size: 1.55rem;
+  font-size: clamp(1.25rem, 1.9vw, 1.75rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
   margin-top: 8px;
   overflow-wrap: anywhere;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: tabular-nums lining-nums;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--regua);
 }
 
-.indicador small {
+.demo-linha small,
+.demo-margem small {
   display: block;
-  margin-top: 6px;
-  color: var(--cor-texto-suave);
-  font-size: 0.8rem;
-  min-height: 1.2em;
+  margin-top: 7px;
+  color: var(--texto-2);
+  font-size: 0.82rem;
+  min-height: 1.3em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-/* A cor do indicador fica no rótulo (sem borda grossa brigando com os cantos arredondados). */
-.indicador.receitas span {
-  color: var(--cor-receita);
+.demo-linha.receitas strong {
+  color: var(--receita-texto);
 }
 
-.indicador.despesas span {
-  color: var(--cor-despesa);
+.demo-linha.despesas strong {
+  color: var(--despesa-texto);
 }
 
-.indicador.resultado.positivo span {
-  color: var(--cor-receita);
+.demo-linha.resultado strong {
+  color: var(--texto);
+  border-bottom: 3px double var(--regua-forte);
+  font-weight: 700;
 }
 
-.indicador.resultado.negativo span {
-  color: var(--cor-despesa);
+.demo-linha.resultado.positivo strong {
+  color: var(--receita-texto);
 }
 
-.indicador.margem span {
-  color: #0369a1;
+.demo-linha.resultado.negativo strong {
+  color: var(--despesa-texto);
 }
 
-.positivo strong {
-  color: var(--cor-receita);
+/* Operadores na mesma linha dos valores: mesmo tamanho, mesma altura de linha,
+   mesmo deslocamento do rótulo (0,74rem × 1,5 + 8px). */
+.demo-op {
+  color: var(--texto-3);
+  font-size: clamp(1.25rem, 1.9vw, 1.75rem);
+  font-weight: 300;
+  line-height: 1.15;
+  margin-top: calc(0.74rem * 1.5 + 8px);
 }
 
-.negativo strong {
-  color: var(--cor-despesa);
+.demo-margem {
+  border-left: 1px solid var(--regua);
+  padding-left: 20px;
 }
 
-/* Gráficos: altura fixa para o Chart.js não crescer sem limite */
+.demo-margem strong {
+  border-bottom: 0;
+  padding-bottom: 0;
+  font-size: clamp(1.15rem, 1.5vw, 1.4rem);
+}
+
+.regua-margem {
+  height: 6px;
+  margin-top: 10px;
+  border-radius: 3px;
+  background: var(--folha-3);
+  overflow: hidden;
+}
+
+.regua-margem i {
+  display: block;
+  height: 100%;
+  width: 100%;
+  border-radius: 3px;
+  background: var(--receita);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 420ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.regua-margem.negativa i {
+  background: var(--despesa);
+}
+
+/* Gráficos: mesma altura em todos os painéis de uma linha */
 .grafico-wrap {
   position: relative;
   height: 280px;
 }
 
-.grafico-wrap.alto {
-  height: 320px;
+.grafico-wrap.compacto {
+  height: 220px;
 }
 
-.legenda-grafico {
-  margin-top: 10px;
-  font-size: 0.85rem;
-  color: var(--cor-texto-suave);
-}
-
-/* Análise financeira */
+/* Análise financeira: linhas com régua e um chip dizendo o que cada frase é */
 .insights {
   list-style: none;
   padding: 0;
   margin: 0;
-  display: grid;
-  gap: 10px;
 }
 
 .insight {
-  padding: 12px 14px;
-  border-radius: 10px;
-  border-left: 4px solid var(--cor-primaria);
-  background: var(--cor-primaria-clara);
+  display: grid;
+  grid-template-columns: 86px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  padding: 12px 0;
+  border-top: 1px solid var(--regua);
   font-size: 0.95rem;
+  line-height: 1.5;
 }
 
-.insight.alerta {
-  border-left-color: var(--cor-alerta);
-  background: var(--cor-alerta-clara);
-}
-
-.insight.sugestao {
-  border-left-color: #0284c7;
-  background: var(--cor-info-clara);
+.insight:first-child {
+  border-top: 0;
+  padding-top: 2px;
 }
 
 .insight .rotulo {
   display: inline-block;
-  font-size: 0.72rem;
+  justify-self: start;
+  margin-top: 2px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.7rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  margin-right: 6px;
-  opacity: 0.8;
+  letter-spacing: 0.06em;
+  background: var(--folha-3);
+  color: var(--texto-2);
+}
+
+.insight.alerta .rotulo {
+  background: var(--alerta-fundo);
+  color: var(--alerta-texto);
+}
+
+.insight.sugestao .rotulo {
+  background: var(--info-fundo);
+  color: var(--info-texto);
+}
+
+.insight.fato .rotulo {
+  background: var(--receita-fundo);
+  color: var(--receita-texto);
+}
+
+/* Amostra de cor: a mesma da fatia no gráfico de categorias */
+.amostra {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-right: 8px;
+  vertical-align: 0;
 }
 
 /* Barra de participação por categoria */
 .barra-percentual {
-  height: 8px;
-  border-radius: 4px;
-  background: #edf2ee;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--folha-3);
   overflow: hidden;
   min-width: 90px;
 }
@@ -135,17 +212,16 @@
 .barra-percentual i {
   display: block;
   height: 100%;
-  background: var(--cor-despesa);
-  border-radius: 4px;
+  background: var(--despesa);
+  border-radius: 3px;
 }
 
 .barra-percentual.receita i {
-  background: var(--cor-receita);
+  background: var(--receita);
 }
 
+/* Comparação com o período anterior */
 .comparacao-lista {
-  display: grid;
-  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -154,42 +230,135 @@
 .comparacao-lista li {
   display: flex;
   justify-content: space-between;
+  align-items: baseline;
   gap: 12px;
-  padding: 8px 0;
-  border-bottom: 1px solid #edf2ee;
+  padding: 9px 0;
+  border-top: 1px solid var(--regua);
   font-size: 0.92rem;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.comparacao-lista li:first-child {
+  border-top: 0;
+}
+
+.comparacao-lista .texto-pequeno {
+  padding: 10px 0 2px;
+}
+
+.comparacao-lista strong {
+  font-weight: 600;
 }
 
 .variacao-sobe {
-  color: var(--cor-despesa);
+  color: var(--despesa-texto);
   font-weight: 600;
 }
 
 .variacao-desce {
-  color: var(--cor-receita);
+  color: var(--receita-texto);
   font-weight: 600;
 }
 
-@media (max-width: 860px) {
-  .indicadores {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+@media (max-width: 1100px) {
+  .demonstrativo {
+    padding-inline: 22px;
   }
 }
 
+@media (max-width: 860px) {
+  .demonstrativo {
+    grid-template-columns: 1fr 1fr;
+    padding: 18px 16px 16px;
+    row-gap: 18px;
+    column-gap: 16px;
+  }
+
+  .demo-op {
+    display: none;
+  }
+
+  .demo-margem {
+    border-left: 0;
+    padding-left: 0;
+  }
+
+  .demo-linha strong,
+  .demo-margem strong {
+    font-size: 1.35rem;
+  }
+}
+
+/* No celular o demonstrativo vira uma coluna de DRE: uma linha por conta,
+   rótulo à esquerda, valor registrado à direita, régua entre as linhas e o
+   traço duplo sob o Resultado. */
 @media (max-width: 480px) {
-  .indicadores {
-    gap: 10px;
+  .demonstrativo {
+    grid-template-columns: 1fr;
+    row-gap: 0;
+    padding: 4px 16px 8px;
   }
 
-  .indicador {
-    padding: 14px;
+  .demo-linha,
+  .demo-margem {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 12px;
+    align-items: center;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--regua);
   }
 
-  .indicador strong {
-    font-size: 1.25rem;
+  .demo-linha span,
+  .demo-margem span {
+    grid-column: 1;
+  }
+
+  .demo-linha strong,
+  .demo-margem strong {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font-size: 1.2rem;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .demo-linha small,
+  .demo-margem small {
+    grid-column: 1;
+    margin-top: 2px;
+    font-size: 0.78rem;
+    min-height: 0;
+  }
+
+  .demo-linha.resultado {
+    border-bottom: 3px double var(--regua-forte);
+  }
+
+  .demo-linha.resultado strong {
+    border: 0;
+  }
+
+  .demo-margem {
+    border-bottom: 0;
+    padding-bottom: 4px;
+  }
+
+  .regua-margem {
+    grid-column: 1 / -1;
+    margin-top: 8px;
   }
 
   .grafico-wrap {
     height: 240px;
+  }
+
+  .insight {
+    grid-template-columns: 1fr;
+    gap: 6px;
   }
 }

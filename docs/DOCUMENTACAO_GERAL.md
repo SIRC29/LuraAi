@@ -36,9 +36,9 @@ Detalhes por camada: [FRONTEND.md](FRONTEND.md), [BACKEND.md](BACKEND.md),
 | Movimentações | criar, listar, consultar, editar, excluir; filtros por tipo, categoria e período; validação completa (valor > 0, data real, categoria do mesmo usuário e tipo) |
 | Dashboard | receitas, despesas, resultado, margem; despesas e receitas por categoria com %; evolução mensal; comparação com o período anterior (variações, categorias em alta); movimentações recentes; filtros: este mês, 30 dias, 3 meses, este ano, todo o histórico, personalizado |
 | Análise financeira | frases geradas no backend (fato / alerta / sugestão): situação, maior categoria, concentração, comprometimento das receitas, comparação, gastos em alta, sugestão de revisão |
-| Assistente IA | chat com histórico da sessão, período analisado, perguntas sugeridas, carregamento, erros amigáveis; backend monta o contexto e chama o provedor configurado |
+| Assistente IA | chat com histórico da sessão, período analisado, perguntas sugeridas, carregamento, erros amigáveis com "Tentar novamente"; backend monta o contexto, repete tentativas e usa modelos reserva quando o provedor falha |
 | Segurança | bcrypt, JWT, validação no servidor, isolamento por usuário, SQL parametrizado, CORS, rate limit, helmet/CSP, RLS no Supabase |
-| Testes | 80 testes automatizados (unitários, API com banco simulado, integração com banco real) + coleção Postman + roteiro manual |
+| Testes | 86 testes automatizados (unitários, API com banco simulado, integração com banco real) + coleção Postman + roteiro manual |
 
 ## Regras financeiras
 
@@ -71,7 +71,7 @@ consultado separadamente.
 - Sem recuperação de senha por e-mail, sem confirmação de e-mail.
 - Sem múltiplas empresas por usuário, sem perfis/permissões.
 - Sem exportação (CSV/PDF), anexos ou lançamentos recorrentes.
-- Histórico do chat é apenas da sessão do navegador; a IA não lembra perguntas anteriores.
+- Histórico do chat é apenas da sessão do navegador; a IA recebe só as últimas 6 falas como contexto.
 - O seed de demonstração usa dados fictícios; não há importação de extratos.
 
 ## Estrutura de pastas

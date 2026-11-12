@@ -11,7 +11,7 @@ responde perguntas usando **somente os dados reais cadastrados**.
 | Backend | Node.js 18+, Express 4, JWT, bcrypt, dotenv, helmet, cors, express-rate-limit |
 | Banco | PostgreSQL hospedado no **Supabase** (ou PostgreSQL local), acessado só pelo backend |
 | IA | Qualquer API no padrão Chat Completions (OpenAI, Gemini, Groq...), chamada só pelo backend |
-| Testes | Jest + Supertest (80 testes automatizados) · Postman/Thunder Client · navegador |
+| Testes | Jest + Supertest (86 testes automatizados) · Postman/Thunder Client · navegador |
 
 ## Começando em 5 passos
 

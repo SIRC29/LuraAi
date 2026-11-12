@@ -80,7 +80,7 @@
           <td class="numero ${m.tipo === 'receita' ? 'valor-receita' : 'valor-despesa'}">${formatarMoeda(m.valor)}</td>
           <td class="acoes">
             <button type="button" class="botao-link botao-pequeno" data-editar="${m.id}">Editar</button>
-            <button type="button" class="botao-link botao-pequeno" style="color:var(--cor-despesa)" data-excluir="${m.id}">Excluir</button>
+            <button type="button" class="botao-perigo botao-pequeno" data-excluir="${m.id}">Excluir</button>
           </td>
         </tr>`
       )
@@ -88,7 +88,7 @@
 
     const receitas = lista.filter((m) => m.tipo === 'receita').reduce((s, m) => s + m.valor, 0);
     const despesas = lista.filter((m) => m.tipo === 'despesa').reduce((s, m) => s + m.valor, 0);
-    resumoLista.textContent = `${lista.length} registro(s) · Receitas ${formatarMoeda(receitas)} · Despesas ${formatarMoeda(despesas)} · Saldo ${formatarMoeda(receitas - despesas)}`;
+    resumoLista.textContent = `${lista.length} registro(s) · Receitas ${formatarMoeda(receitas)} · Despesas ${formatarMoeda(despesas)} · Resultado ${formatarMoeda(receitas - despesas)}`;
 
     corpoLista.querySelectorAll('[data-editar]').forEach((botao) => botao.addEventListener('click', () => iniciarEdicao(lista.find((m) => m.id === botao.dataset.editar))));
     corpoLista.querySelectorAll('[data-excluir]').forEach((botao) => botao.addEventListener('click', () => excluir(botao.dataset.excluir)));

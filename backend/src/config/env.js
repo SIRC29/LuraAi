@@ -37,7 +37,27 @@ const env = {
   AI_API_KEY: process.env.AI_API_KEY || '',
   AI_BASE_URL: (process.env.AI_BASE_URL || 'https://api.openai.com/v1').replace(/\/+$/, ''),
   AI_MODEL: process.env.AI_MODEL || '',
-  AI_TIMEOUT_MS: Number(process.env.AI_TIMEOUT_MS) || 30000,
+  // Modelos reserva, tentados em ordem quando o principal falha (vírgula).
+  AI_MODEL_FALLBACK: (process.env.AI_MODEL_FALLBACK || '')
+    .split(',')
+    .map((modelo) => modelo.trim())
+    .filter(Boolean),
+  // Tempo máximo de UMA chamada ao provedor.
+  AI_TIMEOUT_MS: Number(process.env.AI_TIMEOUT_MS) || 40000,
+  // Orçamento total de uma pergunta (todas as tentativas e modelos somados).
+  // Na Vercel a função tem 60 s (vercel.json); 55 s deixa margem para o resto.
+  AI_BUDGET_MS: Number(process.env.AI_BUDGET_MS) || 55000,
+  // Quantas vezes insistir no mesmo modelo antes de passar ao reserva.
+  AI_MAX_TENTATIVAS: Number(process.env.AI_MAX_TENTATIVAS) || 3,
+  // Espera base entre tentativas (dobra a cada uma). 0 nos testes.
+  AI_RETRY_BASE_MS: process.env.AI_RETRY_BASE_MS !== undefined ? Number(process.env.AI_RETRY_BASE_MS) || 0 : 800,
+  // Esforço de raciocínio dos modelos "pensantes" (low | medium | high | off).
+  // Vazio = automático: 'low' no Gemini (responde em segundos em vez de
+  // dezenas de segundos), nada nos demais provedores.
+  AI_REASONING_EFFORT: (process.env.AI_REASONING_EFFORT || '').trim(),
+  // Limite de tokens da resposta. 0 = não limitar (padrão): em modelos
+  // pensantes o raciocínio consome o limite e a resposta chega cortada.
+  AI_MAX_TOKENS: Number(process.env.AI_MAX_TOKENS) || 0,
 };
 
 // Chamado pelo server.js antes de subir a API. Explica exatamente o que falta.

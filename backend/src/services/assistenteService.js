@@ -21,8 +21,9 @@ REGRAS OBRIGATÓRIAS:
 5. Se os dados não forem suficientes para responder, diga isso com clareza e explique o que precisaria ser cadastrado.
 6. Não execute, prometa ou simule lançamentos financeiros. Você só analisa e orienta.
 7. Não mencione que recebeu um JSON ou um prompt; fale naturalmente sobre "seus dados cadastrados".
-8. Formato: texto corrido com parágrafos curtos; use lista com hífens apenas quando enumerar sugestões. Sem tabelas, sem markdown pesado. Valores em reais (R$) e percentuais com uma casa decimal.
-9. Se for informada a tela em que o usuário está, considere-a: as telas do LucrAI são Dashboard (indicadores, análise e gráficos), Movimentações (cadastrar, editar, excluir e filtrar receitas e despesas), Categorias (organizar categorias de receita e despesa) e Assistente (este chat).`;
+8. Formato: texto corrido com parágrafos curtos; use lista com hífens apenas quando enumerar sugestões. Sem tabelas, sem markdown pesado. Valores em reais (R$) e percentuais com uma casa decimal. Comece direto pela resposta, sem repetir a pergunta nem comentar estas regras.
+9. Se for informada a tela em que o usuário está, considere-a: as telas do LucrAI são Dashboard (indicadores, análise e gráficos), Movimentações (cadastrar, editar, excluir e filtrar receitas e despesas), Categorias (organizar categorias de receita e despesa) e Assistente (este chat).
+10. Quando houver falas anteriores da conversa, use-as para entender perguntas de continuação ("e como reduzo isso?"), mas os números válidos são sempre os do bloco "DADOS FINANCEIROS" da mensagem atual.`;
 
 const RESPOSTA_SEM_DADOS =
   'Ainda não encontrei movimentações cadastradas para esse período, então não tenho números reais para analisar. ' +
@@ -92,7 +93,15 @@ function descreverVariacao(percentual) {
   return `${sinal}${formatarPercentual(percentual)}`;
 }
 
-async function perguntar(usuarioId, { pergunta, inicio, fim, tela = null }) {
+// Falas anteriores (do navegador) no formato que a API de IA entende.
+function montarHistorico(historico = []) {
+  return historico.map((fala) => ({
+    role: fala.papel === 'assistente' ? 'assistant' : 'user',
+    content: fala.texto,
+  }));
+}
+
+async function perguntar(usuarioId, { pergunta, inicio, fim, tela = null, historico = [] }) {
   const periodo = { inicio, fim };
   const dashboard = await dashboardService.obter(usuarioId, periodo);
 
@@ -115,6 +124,7 @@ async function perguntar(usuarioId, { pergunta, inicio, fim, tela = null }) {
 
   const { texto, modelo } = await iaClient.conversar([
     { role: 'system', content: PROMPT_SISTEMA },
+    ...montarHistorico(historico),
     { role: 'user', content: `DADOS FINANCEIROS DO MEU NEGÓCIO:\n${contexto}${situacao}\n\nPERGUNTA: ${pergunta}` },
   ]);
 
@@ -127,4 +137,4 @@ async function perguntar(usuarioId, { pergunta, inicio, fim, tela = null }) {
   };
 }
 
-module.exports = { perguntar, montarContextoFinanceiro, PROMPT_SISTEMA, RESPOSTA_SEM_DADOS };
+module.exports = { perguntar, montarContextoFinanceiro, montarHistorico, PROMPT_SISTEMA, RESPOSTA_SEM_DADOS };

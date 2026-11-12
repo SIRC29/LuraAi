@@ -32,17 +32,26 @@
 
     const rotulos = { lucro: 'Lucro no período', prejuizo: 'Prejuízo no período', equilibrio: 'Equilíbrio (resultado zero)', sem_dados: 'Sem movimentações' };
     el('#resultado-legenda').textContent = rotulos[t.situacao] || '';
-    el('#receitas-legenda').textContent = `${t.quantidadeMovimentacoes} lançamento(s) no período`;
+    el('#receitas-legenda').textContent = `${t.quantidadeMovimentacoes} ${t.quantidadeMovimentacoes === 1 ? 'lançamento' : 'lançamentos'}`;
     el('#despesas-legenda').textContent = d.despesasPorCategoria[0] ? `Maior: ${d.despesasPorCategoria[0].nome}` : 'Nenhuma despesa';
     el('#margem-legenda').textContent = t.margem === null ? 'Sem receitas para calcular' : 'Resultado ÷ receitas';
     el('#descricao-periodo').textContent = `Período: ${d.periodo.descricao}`;
+
+    // Régua da margem: preenche de 0 a 100% (margens negativas ficam em vermelho).
+    const regua = el('#margem-regua');
+    const barra = el('#margem-barra');
+    if (regua && barra) {
+      const margem = t.margem === null ? 0 : Math.abs(t.margem);
+      barra.style.transform = `scaleX(${Math.min(100, Math.max(0, margem)) / 100})`;
+      regua.classList.toggle('negativa', t.margem !== null && t.margem < 0);
+    }
   }
 
   function renderizarInsights(d) {
     const lista = el('#insights');
     const rotulos = { fato: 'Fato', alerta: 'Alerta', sugestao: 'Sugestão' };
     lista.innerHTML = d.insights
-      .map((i) => `<li class="insight ${escapeHtml(i.tipo)}"><span class="rotulo">${rotulos[i.tipo] || ''}</span>${escapeHtml(i.texto)}</li>`)
+      .map((i) => `<li class="insight ${escapeHtml(i.tipo)}"><span class="rotulo">${rotulos[i.tipo] || 'Análise'}</span><span>${escapeHtml(i.texto)}</span></li>`)
       .join('');
   }
 
@@ -52,10 +61,11 @@
       corpo.innerHTML = `<tr><td colspan="4">${ui.htmlVazio('Nenhuma despesa no período', 'Cadastre despesas para ver a participação por categoria.')}</td></tr>`;
       return;
     }
+    const total = d.despesasPorCategoria.length;
     corpo.innerHTML = d.despesasPorCategoria
       .map(
-        (c) => `<tr>
-          <td>${escapeHtml(c.nome)}</td>
+        (c, i) => `<tr>
+          <td><i class="amostra" style="background:${graficos.corCategoria(i, total)}" aria-hidden="true"></i>${escapeHtml(c.nome)}</td>
           <td class="numero valor-despesa">${formatarMoeda(c.total)}</td>
           <td class="numero">${formatarPercentual(c.percentual)}</td>
           <td><div class="barra-percentual"><i style="width:${Math.min(100, c.percentual || 0)}%"></i></div></td>

@@ -1,19 +1,19 @@
 // -----------------------------------------------------------------------------
 // Assistente flutuante: botão fixo no canto da tela que abre um mini chat com
-// a IA em qualquer página interna. Usa o mesmo endpoint da tela Assistente
-// (POST /api/assistente/perguntar) e a mesma conversa (sessionStorage), e
-// informa ao backend em qual tela a pessoa está.
+// a IA em qualquer página interna. Usa o chat compartilhado (chat.js): mesma
+// conversa da tela Assistente (sessionStorage) e mesmo endpoint, informando
+// ao backend em qual tela a pessoa está.
 // Não é carregado em assistente.html, onde o chat completo já está na tela.
 // -----------------------------------------------------------------------------
 (function () {
   if (!api.obterToken()) return; // páginas públicas não têm o widget
 
-  const CHAVE_HISTORICO = 'lucrai_chat';
   const CHAVE_ABERTO = 'lucrai_chat_aberto';
   const NOMES_TELAS = { dashboard: 'Dashboard', movimentacoes: 'Movimentações', categorias: 'Categorias' };
   const tela = NOMES_TELAS[document.body.dataset.pagina] || document.title;
 
-  const ICONE_CHAT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H8l-5 3 1.2-4.2A8 8 0 1 1 21 12z"/><path d="M8 11h8M8 14.5h5"/></svg>';
+  const ICONE_CHAT =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 4.9 4.9 1.9-4.9 1.9L12 16.6l-1.9-4.9-4.9-1.9 4.9-1.9z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg>';
   const ICONE_FECHAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 
   // ----------------------------------------------------------------- HTML
@@ -45,99 +45,32 @@
     </header>
     <div class="chat chat-flutuante-mensagens" aria-live="polite"></div>
     <form class="chat-form chat-flutuante-form" novalidate>
-      <input maxlength="1500" autocomplete="off" placeholder="Pergunte sobre esta tela ou suas finanças..." required>
+      <input maxlength="1500" autocomplete="off" placeholder="Pergunte sobre esta tela ou suas finanças..." required aria-label="Sua pergunta">
       <button type="submit">Enviar</button>
     </form>
-    <p class="texto-pequeno chat-flutuante-rodape"><a href="assistente.html">Abrir o assistente completo →</a></p>
+    <p class="texto-pequeno chat-flutuante-rodape"><a href="assistente.html">Abrir o assistente completo</a></p>
   `;
 
   document.body.appendChild(botao);
   document.body.appendChild(painel);
 
-  const mensagens = painel.querySelector('.chat-flutuante-mensagens');
   const form = painel.querySelector('form');
   const campo = form.querySelector('input');
-  const botaoEnviar = form.querySelector('button');
-  const selectPeriodo = painel.querySelector('.chat-flutuante-periodo');
-  const BOAS_VINDAS = `Olá! Posso responder sobre a tela ${tela} ou sobre suas finanças cadastradas. O que você quer saber?`;
 
-  // -------------------------------------------------------------- histórico
-  let historico = [];
-
-  function salvarHistorico() {
-    sessionStorage.setItem(CHAVE_HISTORICO, JSON.stringify(historico.slice(-40)));
-  }
-
-  function adicionarFala({ papel, texto, meta }) {
-    const div = document.createElement('div');
-    div.className = `fala ${papel}`;
-    div.textContent = texto;
-    if (meta) {
-      const small = document.createElement('small');
-      small.className = 'meta';
-      small.textContent = meta;
-      div.appendChild(small);
-    }
-    mensagens.appendChild(div);
-    mensagens.scrollTop = mensagens.scrollHeight;
-    return div;
-  }
-
-  function mostrarDigitando() {
-    const div = document.createElement('div');
-    div.className = 'fala assistente digitando';
-    div.innerHTML = '<i></i><i></i><i></i>';
-    mensagens.appendChild(div);
-    mensagens.scrollTop = mensagens.scrollHeight;
-    return div;
-  }
-
-  function carregarHistorico() {
-    try {
-      historico = JSON.parse(sessionStorage.getItem(CHAVE_HISTORICO) || '[]');
-    } catch (erro) {
-      historico = [];
-    }
-    mensagens.innerHTML = '';
-    if (!historico.length) adicionarFala({ papel: 'assistente', texto: BOAS_VINDAS });
-    historico.forEach(adicionarFala);
-  }
-
-  // ---------------------------------------------------------------- pergunta
-  async function perguntar(pergunta) {
-    pergunta = pergunta.trim();
-    if (!pergunta) return;
-
-    adicionarFala({ papel: 'usuario', texto: pergunta });
-    historico.push({ papel: 'usuario', texto: pergunta });
-    salvarHistorico();
-    campo.value = '';
-
-    const restaurar = ui.botaoCarregando(botaoEnviar, '...');
-    campo.disabled = true;
-    const digitando = mostrarDigitando();
-
-    try {
-      const resposta = await api.post('/assistente/perguntar', { pergunta, tela, ...ui.intervaloPeriodo(selectPeriodo.value) });
-      digitando.remove();
-      const meta = `Período: ${resposta.periodo.descricao}${resposta.fonte === 'ia' ? ' · gerado por IA' : ''}`;
-      adicionarFala({ papel: 'assistente', texto: resposta.resposta, meta });
-      historico.push({ papel: 'assistente', texto: resposta.resposta, meta });
-    } catch (erro) {
-      digitando.remove();
-      adicionarFala({ papel: 'erro', texto: erro.message });
-      historico.push({ papel: 'erro', texto: erro.message });
-    } finally {
-      salvarHistorico();
-      restaurar();
-      campo.disabled = false;
-      campo.focus();
-    }
-  }
+  const chat = chatIA.criar({
+    mensagens: painel.querySelector('.chat-flutuante-mensagens'),
+    form,
+    campo,
+    botaoEnviar: form.querySelector('button'),
+    selectPeriodo: painel.querySelector('.chat-flutuante-periodo'),
+    tela,
+    boasVindas: `Olá! Posso responder sobre a tela ${tela} ou sobre suas finanças cadastradas. O que você quer saber?`,
+    textoCarregando: '...',
+  });
 
   // ------------------------------------------------------------ abrir/fechar
   function abrir() {
-    carregarHistorico();
+    chat.sincronizar();
     painel.hidden = false;
     botao.innerHTML = ICONE_FECHAR;
     botao.setAttribute('aria-expanded', 'true');
@@ -158,10 +91,6 @@
   painel.querySelector('.chat-flutuante-fechar').addEventListener('click', fechar);
   document.addEventListener('keydown', (evento) => {
     if (evento.key === 'Escape' && !painel.hidden) fechar();
-  });
-  form.addEventListener('submit', (evento) => {
-    evento.preventDefault();
-    perguntar(campo.value);
   });
 
   // Continua aberto ao trocar de página, se a pessoa deixou aberto.

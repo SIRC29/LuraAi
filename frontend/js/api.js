@@ -52,10 +52,22 @@ const api = (function () {
         body: body !== undefined ? JSON.stringify(body) : undefined,
       });
     } catch (erro) {
-      throw new Error('Não foi possível conectar à API. Verifique se o backend está em execução.');
+      const falha = new Error('Não foi possível conectar à API. Verifique sua conexão e tente novamente.');
+      falha.status = 0;
+      throw falha;
     }
 
-    const corpo = await resposta.json().catch(() => ({ success: false, error: { message: 'Resposta inválida do servidor.' } }));
+    // Resposta sem JSON: normalmente o proxy/servidor interrompeu a requisição
+    // (tempo limite da função, 502/504). Explica isso em vez de "inválida".
+    const corpo = await resposta.json().catch(() => ({
+      success: false,
+      error: {
+        message:
+          resposta.status === 504 || resposta.status === 502 || resposta.status === 503
+            ? 'O servidor demorou demais para responder. Tente novamente em instantes.'
+            : 'Resposta inválida do servidor.',
+      },
+    }));
 
     // Sessão expirada ou token inválido numa rota privada: volta para o login.
     if (resposta.status === 401 && token && !caminho.startsWith('/auth/login')) {
